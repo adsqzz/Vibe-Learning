@@ -81,6 +81,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.claude\skill
 
 现在只支持 Claude Code。整个程序只有一处在调用 Claude：`serve.mjs` 里的 `startAgent()`。想换成 Codex 或别的命令行 AI，把这个仓库交给你的 AI，让它先读 `AGENTS.md` 的「换成别的 AI」，照着改这一个函数就行。
 
+## 技术栈
+
+**没有用 Next.js / React / Vue 等任何前端框架，也没有构建步骤**：静态 HTML + 原生 JavaScript + CSS，由 Node 内置模块写的一个本机小服务直接发出来。
+
+| 层 | 实际用的 |
+|---|---|
+| 页面 | `home.html`（首页）、`template.html`（学习页）手写 HTML/CSS/原生 JS；每个页面一个 `<script>` IIFE，没有 JSX、组件编译或打包 |
+| 模板渲染 | `render.mjs` 在服务端做字符串替换：把 `topic.json`、`answer-spec.md`、项目目录路径等塞进 `__TOPIC_JSON__`、`__SPEC_JSON__`、`__DIR_JSON__` 等占位符，每次请求现拼 HTML |
+| 服务端 | `serve.mjs` 只用 Node 自带的 `node:http`、`node:fs`、`node:child_process` 等；`package.json` 没有 `dependencies`，不用 Express/Next |
+| 第三方库 | 只有 `vendor/` 下本地放的三个：`marked`（Markdown）、`DOMPurify`（清理 HTML/SVG）、`KaTeX`（公式），从 `/_vendor/` 提供，不走 CDN |
+| 样式 | 手写 CSS（CSS 变量、Grid/Flex、`:has()`、container query 等），没有 Tailwind/Sass |
+| 交互/路由 | 无前端路由库：`/` 首页、`/<项目id>/` 学习页；页内翻页靠 URL hash + `history.pushState/popstate`；提问用 `fetch('api/ask')` 边读流边渲染（NDJSON 流式） |
+| 构建 | 无需 `npm install` / `npm run build`；改完 HTML/JS 刷新页面即生效 |
+
+要改页面样式或交互，直接改 `template.html` / `home.html` 里的 CSS 和原生 JS 即可。
+
 ## 它是怎么运转的
 
 ```
