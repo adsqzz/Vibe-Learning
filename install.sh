@@ -26,7 +26,17 @@ main() {
   step() { printf '\n▶ %s\n' "$*"; }
   fail() { printf '\n✗ 没装好：%s\n' "$*" >&2; exit 1; }
 
-  [ "$(uname -s)" = "Darwin" ] || fail "Vibe Learning 目前只支持 Mac。"
+  # Windows（Git Bash / MSYS）：转给 PowerShell 版安装脚本（install.ps1）
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      SELF="${BASH_SOURCE[0]:-}"
+      [ -n "$SELF" ] || fail "Windows 上请在程序文件夹里运行：powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1"
+      DIR_W="$(cd "$(dirname "$SELF")" && (pwd -W 2>/dev/null || pwd))"
+      exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$DIR_W/install.ps1" || exit 1
+      ;;
+  esac
+
+  [ "$(uname -s)" = "Darwin" ] || fail "Vibe Learning 目前只支持 Mac 和 Windows。"
 
   # ---------- 1. Claude Code ----------
   step "检查 Claude Code"

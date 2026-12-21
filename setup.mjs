@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 装好以后做的事：install.sh 最后运行它。图标坏了、程序挪了地方，也可以单独运行：node setup.mjs
+// 装好以后做的事：install.sh（Mac）/ install.ps1（Windows）最后运行它。图标坏了、程序挪了地方，也可以单独运行：node setup.mjs
 //   1. 确认 Claude Code 在、登录了
-//   2. 在「应用程序」里做「Vibe Learning」图标（mac/make-app.mjs）
-//   3. 桌面上放一个指向它的快捷方式
+//   2. 做「Vibe Learning」图标和启动器（Mac: mac/make-app.mjs；Windows: windows/make-app.mjs）
+//   3. 桌面上放一个快捷方式（Mac 是符号链接；Windows 是 .lnk，开始菜单里也放一个）
 //   4. 打开它：服务在后台开起来，浏览器打开首页
 //   5. 打印几句用法
 // 测试用的环境变量：VIBE_LEARNING_APP_DIR（图标放哪）、VIBE_LEARNING_DESKTOP（快捷方式放哪）、VIBE_LEARNING_NO_OPEN（不打开）
@@ -14,54 +14,64 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const NAME = 'Vibe Learning';
+const WIN = process.platform === 'win32';
 const DATA = process.env.VIBE_LEARNING_HOME || process.env.VISUAL_LEARNING_HOME || path.join(os.homedir(), '.vibe-learning');
 const PORT = Number(process.env.VIBE_LEARNING_PORT || process.env.VISUAL_LEARNING_PORT) || 4178;
-const APP_DIR = process.env.VIBE_LEARNING_APP_DIR || (writable('/Applications') ? '/Applications' : path.join(os.homedir(), 'Applications'));
+const APP_DIR = process.env.VIBE_LEARNING_APP_DIR || (WIN ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), NAME) : writable('/Applications') ? '/Applications' : path.join(os.homedir(), 'Applications'));
 const DESKTOP = process.env.VIBE_LEARNING_DESKTOP || path.join(os.homedir(), 'Desktop');
-const APP = path.join(APP_DIR, NAME + '.app');
+const APP = path.join(APP_DIR, NAME + (WIN ? '' : '.app'));
 const notes = [];
 
-if (process.platform !== 'darwin') {
-  console.error('Vibe Learning 目前只支持 Mac。');
+if (process.platform !== 'darwin' && !WIN) {
+  console.error('Vibe Learning 目前只支持 Mac 和 Windows。');
   process.exit(1);
 }
 
 // 1. Claude Code
 let claude = '';
-try { claude = execFileSync('/bin/sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).trim(); } catch { /* 没有 */ }
+if (WIN) claude = findClaudeWin();
+else try { claude = execFileSync('/bin/sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).trim(); } catch { /* 没有 */ }
 if (!claude) {
   console.error('找不到 Claude Code（claude 命令）。先装好它并登录，再运行一次。');
   process.exit(1);
 }
 try {
-  const st = JSON.parse(execFileSync(claude, ['auth', 'status'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 }));
+  // npm 装的 claude.cmd 要让 cmd 来跑；claude.exe 直接跑
+  const isSh = WIN && /\.(cmd|bat)$/i.test(claude);
+  const st = JSON.parse(execFileSync(isSh ? (process.env.ComSpec || 'cmd.exe') : claude, isSh ? ['/d', '/s', '/c', `"${claude}" auth status`] : ['auth', 'status'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000, windowsHide: true }));
   if (st && st.loggedIn === false) notes.push('Claude Code 还没登录：在终端运行 claude，照提示登录一次，再回来用。');
 } catch { /* 老版本没有这条命令，不管它 */ }
 
-// 2. 图标
+// 2. 图标 + 启动器
 fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(APP_DIR, { recursive: true });
-execFileSync(process.execPath, [path.join(HERE, 'mac', 'make-app.mjs'), APP_DIR], { stdio: 'inherit' });
+if (WIN) {
+  // 同时建好桌面和开始菜单里的快捷方式
+  execFileSync(process.execPath, [path.join(HERE, 'windows', 'make-app.mjs'), APP_DIR], { stdio: 'inherit' });
+} else {
+  execFileSync(process.execPath, [path.join(HERE, 'mac', 'make-app.mjs'), APP_DIR], { stdio: 'inherit' });
 
-// 3. 桌面快捷方式：一个指向图标的链接；那里已经有别的同名东西就不动
-const link = path.join(DESKTOP, NAME);
-try {
-  let st = null;
-  try { st = fs.lstatSync(link); } catch { /* 没有 */ }
-  if (st && st.isSymbolicLink()) fs.unlinkSync(link);
-  if (!st || st.isSymbolicLink()) {
-    fs.symlinkSync(APP, link);
-    console.log(`桌面上放了快捷方式：${link}`);
-  } else console.log(`桌面上已经有一个「${NAME}」，没有动它。`);
-} catch {
-  notes.push(`桌面上的快捷方式没放上（没有权限）。可以在「应用程序」里找到 ${NAME}，把它拖到桌面或程序坞。`);
+  // 3. 桌面快捷方式：一个指向图标的链接；那里已经有别的同名东西就不动
+  const link = path.join(DESKTOP, NAME);
+  try {
+    let st = null;
+    try { st = fs.lstatSync(link); } catch { /* 没有 */ }
+    if (st && st.isSymbolicLink()) fs.unlinkSync(link);
+    if (!st || st.isSymbolicLink()) {
+      fs.symlinkSync(APP, link);
+      console.log(`桌面上放了快捷方式：${link}`);
+    } else console.log(`桌面上已经有一个「${NAME}」，没有动它。`);
+  } catch {
+    notes.push(`桌面上的快捷方式没放上（没有权限）。可以在「应用程序」里找到 ${NAME}，把它拖到桌面或程序坞。`);
+  }
 }
 
-// 4. 打开：图标会把服务开起来（代码更新过就重启），再打开浏览器
+// 4. 打开：启动器会把服务开起来（代码更新过就重启），再打开浏览器
 let up = false;
 if (!process.env.VIBE_LEARNING_NO_OPEN) {
   try {
-    execFileSync('/usr/bin/open', [APP]);
+    if (WIN) execFileSync(process.execPath, [path.join(HERE, 'serve.mjs')], { stdio: 'ignore', windowsHide: true });
+    else execFileSync('/usr/bin/open', [APP]);
     for (let i = 0; i < 60 && !up; i++) {
       await new Promise((r) => setTimeout(r, 250));
       try { up = (await (await fetch(`http://127.0.0.1:${PORT}/__vl`, { signal: AbortSignal.timeout(500) })).json()).app === 'vibe-learning'; } catch { /* 还没起来 */ }
@@ -75,7 +85,7 @@ console.log(`
 ✓ Vibe Learning 装好了。${up ? '浏览器里已经打开了首页。' : ''}
 
 以后怎么打开
-  · 点桌面上的「${NAME}」（「应用程序」里也有，可以拖到程序坞）
+${WIN ? `  · 点桌面或开始菜单里的「${NAME}」（也可以固定到任务栏）` : `  · 点桌面上的「${NAME}」（「应用程序」里也有，可以拖到程序坞）`}
   · 或者在 Claude Code 里打 /vibe-learning
 
 怎么用
@@ -92,4 +102,15 @@ ${notes.length ? '\n还要注意\n' + notes.map((n) => '  · ' + n).join('\n') +
 
 function writable(dir) {
   try { fs.accessSync(dir, fs.constants.W_OK); return true; } catch { return false; }
+}
+
+function findClaudeWin() {
+  const dirs = [
+    path.join(process.env.USERPROFILE || os.homedir(), '.local', 'bin'),
+    path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links'),
+    ...(process.env.PATH || '').split(';').filter(Boolean),
+  ].filter(Boolean);
+  for (const d of dirs) { const f = path.join(d, 'claude.exe'); if (fs.existsSync(f)) return f; }
+  for (const d of dirs) { const f = path.join(d, 'claude.cmd'); if (fs.existsSync(f)) return f; }
+  return '';
 }

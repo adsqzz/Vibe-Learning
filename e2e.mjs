@@ -3,8 +3,13 @@
 // 会真的问一次、开一次题，花学习者的额度。用临时数据目录另起一个服务来测，见 AGENTS.md。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 const [base, q, outDir, waitSec = '150'] = process.argv.slice(2);
-const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chrome = process.env.CHROME || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  process.env.PROGRAMFILES && path.join(process.env.PROGRAMFILES, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+  process.env['PROGRAMFILES(X86)'] && path.join(process.env['PROGRAMFILES(X86)'], 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+].filter(Boolean).find((p) => fs.existsSync(p)) || 'google-chrome';
 const prof = fs.mkdtempSync(outDir + '/prof-');
 const p = spawn(chrome, ['--headless=new', '--remote-debugging-port=9333', '--user-data-dir=' + prof, '--window-size=1500,950', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

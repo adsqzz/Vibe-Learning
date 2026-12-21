@@ -15,7 +15,8 @@ export const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/
 export const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // 学习页：模板 + 这个项目的 topic.json + 回答格式
-export function renderTopic(dir) {
+// dir：这个项目的文件夹；root（可选）：默认数据目录（项目选在别处时，页面上"总目录"还是要指默认数据目录）
+export function renderTopic(dir, root = '') {
   const topic = readJson(path.join(dir, 'topic.json'));
   if (!topic) return null;
   const spec = fs.readFileSync(path.join(HERE, 'answer-spec.md'), 'utf8');
@@ -23,7 +24,9 @@ export function renderTopic(dir) {
   return '<!DOCTYPE html>\n<html lang="zh-CN">\n' + template
     .replace('__TITLE__', () => escapeHtml(topic.title || 'Vibe Learning'))
     .replace('__TOPIC_JSON__', () => embed(topic))
-    .replace('__SPEC_JSON__', () => embed(spec)) + '\n</html>\n';
+    .replace('__SPEC_JSON__', () => embed(spec))
+    .replace('__DIR_JSON__', () => embed(path.resolve(dir)))
+    .replace('__ROOT_JSON__', () => embed(root ? path.resolve(root) : '')) + '\n</html>\n';
 }
 
 // 页面代码最后改动的时间：模板或回答格式改了，开着的页面就刷新
@@ -33,17 +36,30 @@ export function codeRev() {
 }
 
 // 首页用：每个学习项目的标题、问了几个问题、最后问的是什么、什么时候
-const topicDirs = (root) => { try { return fs.readdirSync(root).filter((d) => SLUG.test(d) && fs.existsSync(path.join(root, d, 'topic.json'))); } catch { return []; } };
-function readQAs(root, slug) {
+// extra：不在数据目录里、自己选了保存位置的项目 { slug: 绝对路径 }（serve.mjs 从 projects.json 读出来）
+const projectDirs = (root, extra = {}) => {
+  const out = [];
+  const seen = new Set();
+  for (const [slug, dir] of Object.entries(extra || {})) {
+    if (typeof dir === 'string' && dir && fs.existsSync(path.join(dir, 'topic.json'))) { out.push(slug); seen.add(slug); }
+  }
   try {
-    return fs.readdirSync(path.join(root, slug, 'data', 'qa')).filter((n) => n.endsWith('.json'))
-      .map((n) => readJson(path.join(root, slug, 'data', 'qa', n))).filter((q) => q && str(q.q));
+    for (const d of fs.readdirSync(root)) if (SLUG.test(d) && !seen.has(d) && fs.existsSync(path.join(root, d, 'topic.json'))) out.push(d);
+  } catch { /* 还没有 */ }
+  return out;
+};
+const dirOf = (root, slug, extra) => (extra && typeof extra[slug] === 'string' && path.isAbsolute(extra[slug]) ? extra[slug] : path.join(root, slug));
+function readQAs(dir) {
+  try {
+    return fs.readdirSync(path.join(dir, 'data', 'qa')).filter((n) => n.endsWith('.json'))
+      .map((n) => readJson(path.join(dir, 'data', 'qa', n))).filter((q) => q && str(q.q));
   } catch { return []; /* 还没有问答 */ }
 }
-export function listTopics(root) {
-  return topicDirs(root).map((slug) => {
-    const topic = readJson(path.join(root, slug, 'topic.json')) ?? {};
-    const qas = readQAs(root, slug);
+export function listTopics(root, extra = {}) {
+  return projectDirs(root, extra).map((slug) => {
+    const dir = dirOf(root, slug, extra);
+    const topic = readJson(path.join(dir, 'topic.json')) ?? {};
+    const qas = readQAs(dir);
     qas.sort((a, b) => String(a.at ?? '').localeCompare(String(b.at ?? '')));
     // 复述页里说的话不算问题；什么时候用过，复述也算。课程项目里预先放好的笔记（带 lesson）不算问题
     const retold = new Set(qas.filter((q) => q.retell && q.thread).map((q) => q.thread));
@@ -64,11 +80,12 @@ export function listTopics(root) {
 }
 
 // 首页用：学习者在复述页里收进来的思维模型（图上记着 kept），所有项目的，最近收的在前
-export function listModels(root) {
+export function listModels(root, extra = {}) {
   const out = [];
-  for (const slug of topicDirs(root)) {
-    const topic = readJson(path.join(root, slug, 'topic.json')) ?? {};
-    for (const qa of readQAs(root, slug)) {
+  for (const slug of projectDirs(root, extra)) {
+    const dir = dirOf(root, slug, extra);
+    const topic = readJson(path.join(dir, 'topic.json')) ?? {};
+    for (const qa of readQAs(dir)) {
       arr(qa.blocks).forEach((b, i) => {
         if (b?.t !== 'view' || b.kind !== 'draw' || !str(b.kept) || !str(b.svg)) return;
         out.push({ slug, project: str(topic.title) ? topic.title : slug, qa: qa.id, thread: qa.thread || '', i, title: str(b.title) ? b.title : '', alt: str(b.alt) ? b.alt : '', svg: b.svg, at: b.kept });
@@ -89,7 +106,7 @@ export function checkTopic(dir) {
   const topic = readJson(path.join(dir, 'topic.json'));
   if (!topic) return { errors: [`读不了 ${path.join(dir, 'topic.json')}`], warnings, count: 0 };
   need(SLUG.test(topic.slug ?? ''), 'slug 只能用小写字母、数字和连字符');
-  need(path.basename(dir) === topic.slug, `slug「${topic.slug}」要和目录名「${path.basename(dir)}」一样`);
+  if (path.basename(dir) !== topic.slug) warnings.push(`slug「${topic.slug}」和目录名「${path.basename(dir)}」不一样（自己选了保存位置的文件夹就是这样，不影响）`);
   need(str(topic.title), '缺 title');
   need(str(topic.learner), '缺 learner：学习者是谁、会什么、为什么学');
   if (!str(topic.scope)) warnings.push('没有 scope：这次想弄懂什么，一句话');

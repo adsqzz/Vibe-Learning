@@ -5,11 +5,14 @@
 | 文件 | 谁写 | 内容 |
 |---|---|---|
 | `profile.json` | 学习者（可选） | `{"learner": "学习者是谁、喜欢怎么学"}`，新开的项目都带上这段；没有就用默认的 |
+| `../AI study/` 下（Windows 默认 `F:\AI study\`，项目外；`settings.notebookDir` 或环境变量 `VIBE_LEARNING_NOTEBOOK` 可改） | 服务 | 笔记本：**一个项目只有一个文档** `<项目名>-笔记.md`（文件名记在 `topic.json` 的 `notebook` 字段，改标题也不新建；条目用 `<!-- vl-entry:... -->` 标记，按时间往下排）+ `VibeLearning笔记图片/`（回答里的图转成 PNG、附上的截图复制进来，md 里用相对路径引用） |
 | `settings.json` | 学习者（可选） | `{"readAnywhere": true}`：页面上的 AI 能读这台电脑上所有的文件。不写的话，只读得到项目自己的文件夹和 `sources` 里写的路径 |
 | `server.log` | 服务 | 日志 |
+| `projects.json` | 服务 | 选了别的保存位置的项目：`{ "<slug>": "D:\\学习\\数学" }`。项目文件（topic.json、data/qa、files）直接存在那个文件夹里；不在表里、也不在数据目录里的项目不存在。`POST /api/new` 的 `saveDir` 字段可以指定这次项目存到哪 |
 | `<slug>/topic.json` | 首页开项目时服务写，后台开题再补全 | 项目名、学习者、资料在哪、底稿、起步问题 |
 | `<slug>/data/qa/<id>.json` | 页面写 | 一次问答 |
 | `<slug>/files/` | 页面上的 AI 写 | 学习者让它存下的资料（Markdown） |
+| `<slug>/data/attach/` | 服务 | 学习者在提问时附上的截图 / 图片（粘贴、选文件上传，或从本机路径 / 图片链接复制下来的）。问答 JSON 的 `attach` 里记着 `{ id, file, name, path }`，页面通过 `api/attach/<file>` 取图，AI 用 Read 读 `path` |
 | `<slug>/media/`、`<slug>/source/` | 做课程的工具 | 只有课程项目有：笔记里的截图；老师的原话，一块一份 |
 | `_course/…` | 做课程的工具 | 只有课程项目有。下划线开头，不算项目 |
 | `_deleted/<日期时间>-<slug>/` | 服务 | 首页上删掉的项目，整个挪到这里，首页不再列。挪回数据目录、去掉前面的日期时间就找回来了。下划线开头，不算项目 |
@@ -28,6 +31,10 @@
   "title": "VS Code 怎么用",          // 主题名，短
   "scope": "这次想弄懂什么，一句话",
   "learner": "学习者是谁、会什么、为什么学、喜欢怎么学",
+  "goal": "学完想达到什么程度，一句话（可选）。学习页最上面置顶显示；改了目标自动让 AI 重新拆阶段小目标",
+  "plan": [                           // 按 goal 自动拆出来的阶段小目标；学习页弹窗里可打勾
+    { "id": "p1", "title": "复述贝叶斯公式并解释四个要素", "check": "能默写公式，并说清先验、似然、后验各代表什么", "done": false }
+  ],
   "sources": [                        // 页面上的 AI 需要事实时去读、去查的地方；路径写绝对路径
     { "path": "/Users/me/Projects/my-site", "note": "他自己的代码，主要逻辑在哪个文件" },
     { "url": "https://code.visualstudio.com/docs", "note": "官方文档" }

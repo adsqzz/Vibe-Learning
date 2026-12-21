@@ -65,6 +65,37 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
 .send:active { transform: scale(.94); }
 #q:placeholder-shown ~ .send, .send:disabled { background: color-mix(in srgb, var(--ink-3) 28%, var(--paper)); color: var(--sheet); cursor: default; transform: none; }
 .status { margin: 10px 4px 0; color: var(--ink-3); font-size: 13px; }
+.where-home { margin: 40px 2px 0; color: var(--ink-3); font-size: 12.5px; word-break: break-all; }
+/* 新项目保存到哪：不填就是默认数据目录，选了的项目文件直接存在那个文件夹里 */
+.save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 2px 0; color: var(--ink-3); font-size: 13px; }
+.save-row[hidden] { display: none; }
+.save-row .save-label { flex: none; }
+#save-dir { flex: 1 1 240px; min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); font: 12.5px var(--f-mono); }
+#save-dir::placeholder { color: var(--ink-3); }
+#save-dir:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+/* 学习目标（可选）：会置顶显示在学习页最上面，并自动拆成阶段小目标 */
+#goal-input { flex: 1 1 240px; min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 13px; }
+#goal-input::placeholder { color: var(--ink-3); }
+#goal-input:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+.save-btn { flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+.save-btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); color: var(--ink); }
+.save-btn:disabled { opacity: .55; cursor: default; }
+/* 学习参照（可选）：PDF 书和网页 / 视频链接；不填就让 AI 自己找资料 */
+.refs { margin: 14px 2px 0; color: var(--ink-3); font-size: 13px; }
+.refs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.refs-head .save-label { flex: none; }
+.refs-hint { flex: 1 1 160px; font-size: 12px; color: var(--ink-3); }
+.refs-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.refs-list:empty { display: none; }
+.ref-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 9px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); font-size: 12.5px; }
+.ref-chip b { flex: none; color: var(--accent); font-weight: 600; font-size: 11.5px; }
+.ref-chip span { min-width: 0; max-width: 320px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ref-x { flex: none; width: 18px; height: 18px; border: 0; border-radius: 50%; padding: 0; background: transparent; color: var(--ink-3); font-size: 15px; line-height: 1; cursor: pointer; }
+.ref-x:hover { background: var(--rule); color: var(--ink); }
+.refs-add { display: flex; gap: 8px; margin-top: 8px; }
+#ref-url { flex: 1; min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); font-size: 12.5px; }
+#ref-url::placeholder { color: var(--ink-3); }
+#ref-url:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
 /* 学过的项目：一张一张的卡片，最近问过的在前 */
 .list-h { margin: 52px 4px 12px; color: var(--ink-3); font-size: 13px; font-weight: 500; }
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 12px; }
@@ -117,10 +148,33 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
     <textarea id="q" rows="1" placeholder="想学什么？" autofocus></textarea>
     <button type="submit" class="send" id="go" title="开始（Enter）" aria-label="开始"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
+  <div class="save-row" id="goal-row">
+    <span class="save-label">学习目标</span>
+    <input id="goal-input" type="text" spellcheck="false" autocomplete="off" maxlength="500" aria-label="学习目标（可选）" placeholder="可选：学完想达到什么程度？比如「能独立解这类题」「能看懂论文推导」">
+  </div>
+  <div class="save-row" id="save-row">
+    <span class="save-label">保存到</span>
+    <input id="save-dir" type="text" spellcheck="false" autocomplete="off" aria-label="这个项目保存到哪个文件夹" placeholder="默认：~/.vibe-learning">
+    <button type="button" class="save-btn" id="pick-dir" title="弹出一个窗口选文件夹">选择文件夹…</button>
+    <button type="button" class="save-btn" id="reset-dir" title="清空，改回默认保存位置">默认</button>
+  </div>
+  <div class="refs" id="refs">
+    <div class="refs-head">
+      <span class="save-label">学习参照</span>
+      <span class="refs-hint">可选，不选就让 AI 自己找资料</span>
+      <button type="button" class="save-btn" id="pick-pdf" title="选一个或多个 PDF 书籍">添加 PDF 书籍…</button>
+    </div>
+    <div class="refs-list" id="refs-list"></div>
+    <div class="refs-add">
+      <input id="ref-url" type="text" spellcheck="false" autocomplete="off" placeholder="粘贴网页链接或视频链接（B站、YouTube、文章…），按回车添加" aria-label="添加网页或视频链接">
+      <button type="button" class="save-btn" id="add-url">添加链接</button>
+    </div>
+  </div>
   <div class="starters" id="starters" hidden></div>
   <p class="status" id="status" hidden></p>
   <div id="projects" hidden><p class="list-h">我的学习</p><div class="list" id="list"></div></div>
   <div id="models" hidden><p class="list-h">思维模型</p><div class="mlist" id="mlist"></div></div>
+  <p class="where-home" id="where-home" hidden></p>
 </main>
 <script src="/_vendor/purify.min.js"></script>
 <script type="application/json" id="home-data">__HOME_JSON__</script>
@@ -131,6 +185,12 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let data = { topics: [], models: [], page: 0 };
   try { data = JSON.parse($('home-data').textContent); } catch { /* 直接双击打开的文件，没有数据 */ }
+  if (data.root) {
+    $('where-home').textContent = '学习记录都存在这台电脑上：' + data.root + '（新项目选了别的文件夹的，存在那个文件夹里）';
+    $('where-home').hidden = false;
+    $('save-dir').placeholder = '默认：' + data.root;
+  }
+  if (location.protocol === 'file:') { $('goal-row').hidden = true; $('save-row').hidden = true; $('refs').hidden = true; }
 
   // 多久以前
   function ago(iso) {
@@ -287,23 +347,112 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
   });
   const say = (msg) => { $('status').textContent = msg; $('status').hidden = !msg; };
 
+  // 保存到哪：不填就存进默认数据目录；选了文件夹的项目文件（topic.json、data、files）直接放在那个文件夹里
+  $('pick-dir').addEventListener('click', async () => {
+    const b = $('pick-dir');
+    if (b.disabled) return;
+    say('');
+    b.disabled = true;
+    b.textContent = '选择中…';
+    try {
+      const r = await fetch('/api/pick-folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (r.ok && j.path) $('save-dir').value = j.path;
+      else if (!r.ok) say('没能打开文件夹选择框，可以直接把文件夹路径粘贴到上面。');
+    } catch { say('没能打开文件夹选择框，可以直接把文件夹路径粘贴到上面。'); }
+    b.disabled = false;
+    b.textContent = '选择文件夹…';
+  });
+  $('reset-dir').addEventListener('click', () => { $('save-dir').value = ''; say(''); $('save-dir').focus(); });
+
+  // 学习参照（可选）：PDF 书籍（本地路径）和网页 / 视频链接；不选就是默认（AI 自己找资料）
+  let REFS = [];
+  const VIDEO_HOSTS = ['bilibili.com', 'b23.tv', 'youtube.com', 'youtu.be', 'vimeo.com', 'douyin.com', 'ixigua.com', 'youku.com', 'iqiyi.com', 'v.qq.com', 'ted.com'];
+  const urlKind = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return VIDEO_HOSTS.some((v) => h === v || h.endsWith('.' + v)) ? '视频链接' : '网页链接'; } catch { return '链接'; } };
+  const baseName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || p;
+  function renderRefs() {
+    $('refs-list').innerHTML = REFS.map((r, i) => '<span class="ref-chip" title="' + esc(r.path || r.url) + '"><b>' + esc(r.path ? 'PDF' : r.kind) + '</b><span>' + esc(r.path ? baseName(r.path) : r.url.replace(/^https?:\/\//, '')) + '</span><button type="button" class="ref-x" data-rm="' + i + '" aria-label="去掉这个参照">×</button></span>').join('');
+  }
+  function addRef(r) {
+    const key = (r.path || r.url || '').toLowerCase();
+    if (!key || REFS.some((x) => (x.path || x.url).toLowerCase() === key)) return;
+    REFS.push(r);
+    renderRefs();
+  }
+  $('refs-list').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; REFS.splice(+b.dataset.rm, 1); renderRefs(); });
+  $('pick-pdf').addEventListener('click', async () => {
+    const b = $('pick-pdf');
+    if (b.disabled) return;
+    say('');
+    b.disabled = true;
+    b.textContent = '选择中…';
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (r.ok && Array.isArray(j.paths)) j.paths.forEach((p) => addRef({ path: p }));
+      else if (!r.ok) say('没能打开文件选择框，可以把 PDF 的完整路径粘贴到下面「链接」栏里按回车。');
+    } catch { say('没能打开文件选择框，可以把 PDF 的完整路径粘贴到下面「链接」栏里按回车。'); }
+    b.disabled = false;
+    b.textContent = '添加 PDF 书籍…';
+  });
+  function addRefFromInput() {
+    let u = $('ref-url').value.trim();
+    if (!u) return;
+    // 直接粘贴本地 PDF 的完整路径也认
+    if (/\.pdf$/i.test(u) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) { addRef({ path: u }); $('ref-url').value = ''; say(''); return; }
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = 'https://' + u;
+    let ok = false;
+    try { const x = new URL(u); ok = (x.protocol === 'http:' || x.protocol === 'https:') && !/\s/.test(u); } catch { /* 不是网址 */ }
+    if (!ok) { say('这个链接不对，粘贴完整的网页或视频地址（http:// 或 https:// 开头）。'); return; }
+    addRef({ url: u, kind: urlKind(u) });
+    $('ref-url').value = '';
+    say('');
+  }
+  $('add-url').addEventListener('click', addRefFromInput);
+  $('ref-url').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addRefFromInput(); } });
+
   // 写了一句话：开一个新项目，跳进去，让它回答这句话
   let busy = false;
+  const startFail = (msg) => { say(msg); busy = false; $('go').disabled = false; };
   async function start() {
     const text = q.value.trim();
     if (!text || busy) return;
     busy = true;
     $('go').disabled = true;
     say('');
+    const saveDir = $('save-dir').value.trim();
+    const goal = $('goal-input').value.trim();
     try {
-      const r = await fetch('/api/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }) });
+      let allowNonEmpty = false;
+      if (saveDir) {
+        const cr = await fetch('/api/check-dir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: saveDir }) });
+        const c = await cr.json();
+        if (!c.ok) {
+          const why = { inside_root: '不要选在默认数据目录里面；想用默认位置，把这一栏清空就行。', drive_root: '不能直接选整个盘，选盘里的一个文件夹。', relative: '请填完整路径，比如 D:\\学习\\数学。', not_dir: '这个路径是一个文件，不是文件夹。' };
+          return startFail(why[c.error] || '这个路径用不了。');
+        }
+        if (c.hasTopic) return startFail('这个文件夹已经是一个学习项目了，换一个文件夹。');
+        if (!c.exists && !confirm('文件夹还不存在：\n' + c.path + '\n\n新建它，并把这个项目存在里面？')) return startFail('');
+        if (c.exists && !c.empty) {
+          if (!confirm('这个文件夹里已经有别的东西：\n' + c.path + '\n\n项目文件（topic.json、data、files）会直接放在里面，继续吗？')) return startFail('');
+          allowNonEmpty = true;
+        }
+      }
+      const payload = { q: text };
+      if (goal) payload.goal = goal;
+      if (saveDir) { payload.saveDir = saveDir; if (allowNonEmpty) payload.allowNonEmpty = true; }
+      if (REFS.length) payload.sources = REFS.map((r) => (r.path ? { path: r.path } : { url: r.url }));
+      const r = await fetch('/api/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const j = await r.json();
-      if (!r.ok || !j.slug) throw new Error(j.error || 'new');
+      if (!r.ok || !j.slug) {
+        if (j.error === 'missing_path') return startFail('找不到这个文件：' + (j.value || ''));
+        if (j.error === 'bad_url') return startFail('这个链接不对：' + (j.value || ''));
+        const why = { has_topic: '这个文件夹已经是一个学习项目了，换一个文件夹。', not_empty: '这个文件夹里已经有别的东西，再试一次确认一下。', relative: '请填完整路径，比如 D:\\学习\\数学。', inside_root: '不要选在默认数据目录里面；想用默认位置，把这一栏清空就行。', drive_root: '不能直接选整个盘，选盘里的一个文件夹。', bad_path: 'PDF 要填完整的文件路径，比如 D:\\书\\xxx.pdf。' };
+        return startFail(why[j.error] || '没开成，再试一次。');
+      }
       location.href = '/' + encodeURIComponent(j.slug) + '/?ask=' + encodeURIComponent(text);
     } catch {
-      say(location.protocol === 'file:' ? '没连上本机服务。' : '没开成，再试一次。');
-      busy = false;
-      $('go').disabled = false;
+      startFail(location.protocol === 'file:' ? '没连上本机服务。' : '没开成，再试一次。');
     }
   }
 
