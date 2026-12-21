@@ -15,7 +15,8 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Repo = 'Tasihi89/vibe-learning'
+# 换成你自己的 GitHub 仓库（比如 someone/vibe-learning），或在运行前设环境变量 VIBE_LEARNING_REPO
+$Repo = if ($env:VIBE_LEARNING_REPO) { $env:VIBE_LEARNING_REPO } else { 'adsqzz/Vibe-Learning' }
 $Branch = 'main'
 $Dir = if ($env:VIBE_LEARNING_DIR) { $env:VIBE_LEARNING_DIR } else { Join-Path $HOME '.claude\skills\vibe-learning' }
 $Data = if ($env:VIBE_LEARNING_HOME) { $env:VIBE_LEARNING_HOME } else { Join-Path $HOME '.vibe-learning' }

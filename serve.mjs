@@ -1100,7 +1100,13 @@ const NB_IMG_SUBDIR = 'VibeLearning笔记图片';
 function notebookBase() {
   const s = settings();
   let d = process.env.VIBE_LEARNING_NOTEBOOK || (typeof s.notebookDir === 'string' && s.notebookDir.trim() ? expandDir(s.notebookDir) : '');
-  if (!d) d = process.platform === 'win32' ? 'F:\\AI study' : path.join(os.homedir(), 'VibeLearning笔记本');
+  if (!d) {
+    if (process.platform === 'win32') {
+      // 默认放 F:\AI study；换到没有 F 盘的电脑就退到用户主目录下的 VibeLearning笔记本
+      try { fs.mkdirSync('F:\\AI study', { recursive: true }); d = 'F:\\AI study'; }
+      catch { d = path.join(os.homedir(), 'VibeLearning笔记本'); }
+    } else d = path.join(os.homedir(), 'VibeLearning笔记本');
+  }
   return path.resolve(d);
 }
 function nbTime(d) {
