@@ -253,6 +253,18 @@ tspan.cm.on { fill: var(--accent); }
 .card { position: absolute; left: 0; width: min(100%, 340px); container-type: inline-size; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; transition: top .18s ease, box-shadow .18s; cursor: pointer; }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
 .card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); z-index: 2; }
+/* 备注卡片标题栏：点它折叠 / 展开，点 ✎ 改标题（同步到目录和地图） */
+.card-head { display: flex; align-items: flex-start; gap: 4px; margin: -2px 0 6px; }
+.card-fold { flex: none; display: grid; place-items: center; width: 18px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink-3); font-size: 12px; line-height: 1; cursor: pointer; }
+.card-fold:hover { background: var(--rule); color: var(--ink); }
+.card-title { flex: 1; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.card-edit { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink-3); font-size: 12px; line-height: 1; cursor: pointer; opacity: .55; }
+.card:hover .card-edit, .card-edit:focus-visible { opacity: 1; }
+.card-edit:hover { background: var(--rule); color: var(--ink); }
+.card.collapsed { padding-top: 8px; padding-bottom: 8px; }
+.card.collapsed .card-head { margin-bottom: 0; }
+.card.collapsed .card-quote, .card.collapsed .card-body, .card.collapsed .card-foot { display: none; }
+.note-title { font: 700 22px/1.35 var(--f-display); margin: 0 0 8px; overflow-wrap: anywhere; }
 .card-quote { border-left: 3px solid var(--marker); padding-left: 8px; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-body { max-height: 240px; overflow: hidden; }
 .card-body.clip { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
@@ -869,6 +881,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     inputs: {}, // 各张备注卡片里打了一半的字
     open: new Set(), // 课程里点开的折叠块（老师原话、自测题的答案）：重画后还开着
     stepAt: {}, // 一步步的图现在在第几步：重画后还在那一步
+    collapsed: new Set(local.get('collapsed', [])), // 侧栏折叠成只剩标题栏的备注卡片
   };
 
   // ---------- 图：每种一个画法 ----------
@@ -1181,14 +1194,41 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   }
   // 复述过这个回答的页，最近的在前
   const retellsOf = (qaId) => retellPages().filter((t) => { const r = retellOf(t); return r && r.qa === qaId && pageQAs(t).length; });
-  // 一页叫什么：开头那一页是项目名；备注页是选中的那段；复述页是复述的那个问题
+  // 一页叫什么：开头那一页是项目名；备注页优先用改过的标题，其次是选中的那段；复述页是复述的那个问题
   function pageLabel(t) {
     if (!t) return TOPIC.title;
     if (t === RT) return '复述';
     const r = retellOf(t);
     if (r) { const src = qaById(r.qa); return src ? plain(src.q) : '原回答找不到了'; }
+    const nt = noteTitleOf(t);
+    if (nt) return nt;
     const an = anchorOf(t);
     return plain(an ? an.text : '');
+  }
+  // 备注的标题：存在带 anchor 的那条问答的 title 字段上（草稿存在 S.draft.title）
+  function noteTitleOf(t) {
+    if (!t || t === RT) return '';
+    if (S.draft && S.draft.t === t && str(S.draft.title)) return String(S.draft.title).trim();
+    const q = S.qas.find((x) => x.thread === t && x.anchor) || S.qas.find((x) => x.thread === t);
+    return q && str(q.title) ? String(q.title).trim() : '';
+  }
+  function setNoteTitle(t, value) {
+    const title = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (S.draft && S.draft.t === t) { if (title) S.draft.title = title; else delete S.draft.title; }
+    const q = S.qas.find((x) => x.thread === t && x.anchor) || S.qas.find((x) => x.thread === t);
+    if (q) {
+      if (title) q.title = title; else delete q.title;
+      saveQA(q);
+    }
+    renderStream();
+    toast(title ? '标题已改成：' + title : '已恢复默认标题。');
+  }
+  function editNoteTitle(t) {
+    const an = anchorOf(t);
+    const cur = noteTitleOf(t) || plain(an ? an.text : '');
+    const v = prompt('给这条备注改个标题（显示在侧边卡片、目录和地图上；留空恢复默认）', cur);
+    if (v === null) return;
+    setNoteTitle(t, v);
   }
   function parentOf(t) {
     if (t === RT) return '';
@@ -1321,7 +1361,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     const draft = S.draft && S.draft.t === t ? S.draft : null;
     const sentAttach = opt.card ? [] : ATTACH.splice(0);
     if (!opt.card && sentAttach.length) renderAttach();
-    const p = { q: question, t, anchor: draft ? draft.anchor : null, retell: draft && !pageQAs(t).length ? draft.retell || null : null, card: !!opt.card, near: !t && !opt.card ? nearLesson() : null, attach: sentAttach.length ? sentAttach : undefined, text: '', status: '', started: Date.now(), ctl: new AbortController() };
+    const p = { q: question, t, anchor: draft ? draft.anchor : null, retell: draft && !pageQAs(t).length ? draft.retell || null : null, card: !!opt.card, near: !t && !opt.card ? nearLesson() : null, title: draft && draft.title ? draft.title : undefined, attach: sentAttach.length ? sentAttach : undefined, text: '', status: '', started: Date.now(), ctl: new AbortController() };
     S.pending = p;
     if (p.card) { delete S.inputs[t]; S.active = t; } else { $('ask-input').value = ''; autosize(); }
     renderStream(!p.card && !p.near);
@@ -1368,7 +1408,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   }
   async function settle(p, blocks, interrupted) {
     S.pending = null;
-    const qa = { id: newId(), at: now(), q: p.q, thread: p.t || undefined, near: p.near || undefined, anchor: p.anchor || undefined, retell: p.retell || undefined, attach: p.attach && p.attach.length ? p.attach.map((a) => ({ id: a.id, file: a.file, name: a.name, path: a.path })) : undefined, blocks, interrupted: interrupted || undefined };
+    const qa = { id: newId(), at: now(), q: p.q, thread: p.t || undefined, near: p.near || undefined, anchor: p.anchor || undefined, retell: p.retell || undefined, title: p.title || undefined, attach: p.attach && p.attach.length ? p.attach.map((a) => ({ id: a.id, file: a.file, name: a.name, path: a.path })) : undefined, blocks, interrupted: interrupted || undefined };
     for (const k of Object.keys(S.stepAt)) if (k.startsWith('pending:')) { S.stepAt[qa.id + ':' + k.slice(8)] = S.stepAt[k]; delete S.stepAt[k]; }
     S.qas.push(qa);
     if (S.draft && S.draft.t === p.t) S.draft = null;
@@ -1505,8 +1545,9 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     const an = anchorOf(t);
     if (!an) return '<p class="hint">找不到这一页。<button type="button" class="linkish" data-go="">回到开头</button></p>';
     const src = qaById(an.qa);
-    return '<section class="thread-head"' + tagAttr(t) + '><div class="q-quote">' + esc(an.text) + '</div><p class="hint">' + (src ? '出自「' + esc(short(src.q, 40)) + '」的回答 · ' : '') +
-      '<button type="button" class="linkish" data-back="' + esc(t) + '">回到原文</button>' + (headOf(t) ? ' · ' + cpickHTML(t, 'cpick') + delHTML(t, ' · ') : '') + '</p></section>';
+    const nt = noteTitleOf(t);
+    return '<section class="thread-head"' + tagAttr(t) + '>' + (nt ? '<h1 class="note-title">' + esc(nt) + '</h1>' : '') + '<div class="q-quote">' + esc(an.text) + '</div><p class="hint">' + (src ? '出自「' + esc(short(src.q, 40)) + '」的回答 · ' : '') +
+      '<button type="button" class="linkish" data-back="' + esc(t) + '">回到原文</button>' + (headOf(t) ? ' · ' + cpickHTML(t, 'cpick') + ' · <button type="button" class="linkish" data-edittitle="' + esc(t) + '">改标题</button>' + delHTML(t, ' · ') : '') + '</p></section>';
   }
   // 删掉一条备注的按钮。正在回答的那条不给删
   const delHTML = (t, sep) => (S.pending && notePages(t).includes(S.pending.t) ? '' : (sep || '') + '<button type="button" class="cdel' + (delArm === t ? ' arm' : '') + '" data-del="' + esc(t) + '">' + delLabel(t) + '</button>');
@@ -1521,7 +1562,14 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     if (pend) body += '<div class="cq">' + esc(S.pending.q) + '</div><div class="ca" id="pending">' + pendingInner() + '</div>';
     const btns = (count > 1 ? '<span>' + count + ' 条问答</span>' : '<span></span>') +
       (draft && !pend ? '<button type="button" class="linkish" data-cancel>取消</button>' : qs.length ? '<span class="card-acts"><button type="button" class="linkish" data-notecard="' + esc(n.t) + '" title="把这页备注存到笔记本">存笔记</button>' + cpickHTML(n.t, 'cpick') + delHTML(n.t) + '</span>' : '');
-    return '<div class="card' + (S.active === n.t ? ' on' : '') + '" data-t="' + esc(n.t) + '" data-qa="' + esc(n.anchor.qa) + '"' + tagAttr(n.t) + (qs.length ? ' title="点一下展开成整页"' : '') + '>' +
+    const collapsed = S.collapsed.has(n.t);
+    const title = noteTitleOf(n.t) || plain(n.anchor.text) || (qs[0] ? plain(qs[0].q) : '备注');
+    const head = '<div class="card-head" data-cardtoggle="' + esc(n.t) + '" title="点一下折叠 / 展开；点 ✎ 改标题">' +
+      '<button type="button" class="card-fold" aria-expanded="' + (!collapsed) + '" title="' + (collapsed ? '展开' : '折叠成标题栏') + '">' + (collapsed ? '▸' : '▾') + '</button>' +
+      '<span class="card-title">' + esc(title) + '</span>' +
+      '<button type="button" class="card-edit" data-edittitle="' + esc(n.t) + '" title="改标题（同步显示在目录和地图上）" aria-label="改标题">✎</button></div>';
+    return '<div class="card' + (S.active === n.t ? ' on' : '') + (collapsed ? ' collapsed' : '') + '" data-t="' + esc(n.t) + '" data-qa="' + esc(n.anchor.qa) + '"' + tagAttr(n.t) + (qs.length ? ' title="点一下展开成整页"' : '') + '>' +
+      head +
       '<div class="card-quote">' + esc(n.anchor.text) + '</div>' +
       (body ? '<div class="card-body">' + body + '</div>' : '') +
       '<div class="card-foot"><textarea class="card-input" rows="1" data-t="' + esc(n.t) + '" placeholder="' + (count ? '追问…' : '想问这段什么？') + '">' + esc(S.inputs[n.t] || '') + '</textarea>' +
@@ -1855,9 +1903,12 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       const qs = pageQAs(t);
       const x = colX(d);
       const an = anchorOf(t);
+      const nt = t ? noteTitleOf(t) : '';
+      const headLabel = t ? (nt || ('「' + plain(an ? an.text : '') + '」')) : TOPIC.title;
+      const headTitle = t ? (nt || (an ? an.text : '')) : TOPIC.title;
       width = Math.max(width, x + BW);
       html += '<div class="mblock' + (t ? '' : ' mb-root') + (t === S.page ? ' cur' : '') + '" data-t="' + esc(t) + '"' + tagAttr(t) + ' style="left:' + x + 'px;top:' + top + 'px;width:' + BW + 'px">' +
-        '<button type="button" class="mb-h" data-go="' + esc(t) + '" title="' + esc(t ? (an ? an.text : '') : TOPIC.title) + '" style="height:' + HH + 'px"><span>' + esc(t ? '「' + plain(an ? an.text : '') + '」' : TOPIC.title) + '</span></button>' +
+        '<button type="button" class="mb-h" data-go="' + esc(t) + '" title="' + esc(headTitle) + '" style="height:' + HH + 'px"><span>' + esc(headLabel) + '</span></button>' +
         qs.map((q) => '<button type="button" class="mb-q" data-go="' + esc(t) + '" data-qa="' + esc(q.id) + '" title="' + esc(q.q) + '" style="height:' + RH + 'px"><span>' + esc(q.q) + '</span></button>').join('') + '</div>';
       if (t && headOf(t)) html += cpickHTML(t, 'mcpick').replace('<button ', '<button style="left:' + (x + BW - 26) + 'px;top:' + (top + (HH - 18) / 2) + 'px" ');
       let cursor = top;
@@ -2659,6 +2710,24 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     if (nbq) { saveAnswerToNotebook(nbq.dataset.nbqa); return; }
     const nbc = x.closest('[data-notecard]');
     if (nbc) { saveCardToNotebook(nbc.dataset.notecard); return; }
+    const et = x.closest('[data-edittitle]');
+    if (et) { editNoteTitle(et.dataset.edittitle); return; }
+    // 点侧栏卡片的标题栏：折叠成只剩标题栏 / 再点展开
+    const ctg = x.closest('[data-cardtoggle]');
+    if (ctg) {
+      const t = ctg.dataset.cardtoggle;
+      const collapsed = !S.collapsed.has(t);
+      if (collapsed) S.collapsed.add(t); else S.collapsed.delete(t);
+      local.set('collapsed', [...S.collapsed]);
+      const cardEl = ctg.closest('.card');
+      if (cardEl) {
+        cardEl.classList.toggle('collapsed', collapsed);
+        const fb = ctg.querySelector('.card-fold');
+        if (fb) { fb.textContent = collapsed ? '▸' : '▾'; fb.setAttribute('aria-expanded', String(!collapsed)); fb.title = collapsed ? '展开' : '折叠成标题栏'; }
+      }
+      layoutRail();
+      return;
+    }
     const kp = x.closest('[data-keep]');
     if (kp) { toggleKeep(kp.dataset.keep, +kp.dataset.i); return; }
     // 复述页上的「看原回答」：回到那个白框，闪一下
