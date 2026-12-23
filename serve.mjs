@@ -132,6 +132,13 @@ async function handle(req, res) {
   }
   const url = new URL(req.url, BASE);
   if (url.pathname === '/__vl') return json(res, 200, { app: APP, pid: process.pid, code: CODE });
+  if (url.pathname === '/favicon.svg' && req.method === 'GET') {
+    try {
+      const svg = fs.readFileSync(path.join(HERE, 'mac', 'icon.svg'));
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'max-age=86400' });
+      return res.end(svg);
+    } catch { /* 没有图标文件就当没有 */ }
+  }
   // 页面用的几个开源库（Markdown、清理 HTML、公式），放在本机，不从网上取
   if (url.pathname.startsWith('/_vendor/') && req.method === 'GET') return sendVendor(res, url.pathname.slice(9));
   const parts = url.pathname.split('/').filter(Boolean);

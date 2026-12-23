@@ -1,6 +1,8 @@
 <title>__TITLE__</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Vibe Learning：在本机用 Claude Code 边讲边画图地学东西的小工具。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/_vendor/katex/katex.min.css">
 <style>
 /* 学习页：一问一答。学习者问，Claude 答，每个回答配一张图。别的都不要。 */
@@ -10,7 +12,7 @@
   --sheet: #FFFFFF;
   --ink: #16202B;
   --ink-2: #465363;
-  --ink-3: #7A8491;
+  --ink-3: #5F6B78;
   --rule: #DCE1E7;
   --accent: #2E44C6;
   --accent-ink: #FFFFFF;
@@ -38,7 +40,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0F141A; --sheet: #161C24; --ink: #E3E8EE; --ink-2: #A8B2BE; --ink-3: #737E8A; --rule: #27303B;
+    --paper: #0F141A; --sheet: #161C24; --ink: #E3E8EE; --ink-2: #A8B2BE; --ink-3: #8A95A3; --rule: #27303B;
     --accent: #8D9CFF; --accent-ink: #0F141A; --accent-soft: #222A4D;
     --marker: #D8B43F; --marker-ink: #171200; --sel: rgba(141, 156, 255, .32);
     --ok: #5BC693; --ok-soft: #163126;
@@ -593,7 +595,9 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
 .vid video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 
 /* ---------- 浮层 ---------- */
-.modal { position: fixed; inset: 0; z-index: 60; background: rgba(16, 22, 30, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; background: rgba(16, 22, 30, .45); color: var(--ink); align-items: center; justify-content: center; }
+.modal[open] { display: flex; }
+.modal::backdrop { background: transparent; }
 .modal-box { background: var(--sheet); border-radius: var(--r); box-shadow: var(--shadow); width: min(760px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
 .modal-body { padding: 16px 20px 24px; overflow: auto; }
@@ -672,7 +676,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     </button>
   </div>
 
-  <section class="view" aria-label="问答">
+  <main class="view" aria-label="问答">
     <div class="scroll" id="stream-scroll"><div class="grid" id="stream"></div></div>
     <form class="composer" id="ask-form">
       <div class="grid"><div class="composer-in">
@@ -705,11 +709,11 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       </div></div>
     </form>
     <div class="mapview" id="mapview" hidden><div class="map-head"><b>地图</b><button type="button" class="btn sm" id="map-close">关闭</button></div><div class="map-scroll" id="map-scroll"></div></div>
-  </section>
+  </main>
 </div>
 <div class="selbar" id="selbar" role="toolbar" aria-label="选中的这段" hidden></div>
 <div class="cpop" id="cpop" role="menu" aria-label="给这一页标颜色" hidden></div>
-<div class="modal" id="modal" hidden><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><b id="modal-title"></b><button type="button" class="btn sm" id="modal-close">关闭</button></div><div class="modal-body" id="modal-body"></div></div></div>
+<dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="modal-box"><div class="modal-head"><b id="modal-title"></b><button type="button" class="btn sm" id="modal-close">关闭</button></div><div class="modal-body" id="modal-body"></div></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="vid" id="vid" hidden><div class="vid-head" id="vid-head"><b id="vid-title">视频</b><button type="button" class="btn sm" id="vid-size">放大</button><button type="button" class="btn sm" id="vid-close">关闭</button></div><video id="vid-el" controls preload="none" playsinline></video></div>
 
@@ -733,6 +737,13 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   const dirJoin = (...p) => DIR.replace(/[\\/]+$/, '') + (DIR ? DIR_SEP : '') + p.join(DIR_SEP);
   const ROOT_DIR = (() => { try { return JSON.parse($('root-data').textContent) || ''; } catch { return ''; } })();
   const HOME_DIR = ROOT_DIR || (DIR ? DIR.replace(/[\\/][^\\/]+[\\/]?$/, '') : '');
+  // 弹窗：原生 <dialog>。showModal() 自带焦点锁在弹窗里、背景 inert、Esc 关闭、关闭后焦点回到触发按钮
+  function openModal(focusSel) {
+    const d = $('modal');
+    if (!d.open) d.showModal();
+    if (focusSel) { const el = document.querySelector(focusSel); if (el) el.focus(); }
+  }
+  function closeModal() { const d = $('modal'); if (d.open) d.close(); }
   function openWhere() {
     const rows = [
       ['问答（每条回答一个文件：文字、图、标记、备注、复述、收进思维模型的图）', dirJoin('data', 'qa') + (DIR ? DIR_SEP : '')],
@@ -744,7 +755,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     $('modal-title').textContent = '保存在哪';
     $('modal-body').innerHTML = '<p class="where-lead">都存在这台电脑上，只有本机能看：</p>' +
       rows.map(([label, p]) => '<div class="where-row"><div class="where-label">' + esc(label) + '</div><div class="where-path">' + esc(p) + '</div></div>').join('');
-    $('modal').hidden = false;
+    openModal();
   }
 
   // 学习参照：给已经有内容的项目加 / 去掉 PDF 书、网页和视频链接（存进 topic.json 的 sources）
@@ -821,7 +832,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       const s = arr(TOPIC.sources)[+b.dataset.refdel];
       if (s) saveRefs({ remove: [s.path ? { path: s.path } : { url: s.url }] });
     });
-    $('modal').hidden = false;
+    openModal();
   }
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const now = () => new Date().toISOString();
@@ -1457,14 +1468,14 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     // 课程里：预先放好的笔记带 lesson；学习者在笔记某一块旁边问的（near），接在那一块后面，往里缩一点
     const cls = isLesson(qa) ? ' lesson' : !qa.thread && qa.near && COURSE() ? ' asked' : '';
     const attHtml = arr(qa.attach).length ? '<div class="q-attach">' + arr(qa.attach).map((a) => '<img src="' + esc('api/attach/' + a.file) + '" alt="' + esc(a.name || '截图') + '" data-zoom loading="lazy">').join('') + '</div>' : '';
-    return '<article class="qa' + cls + '" id="qa-' + esc(qa.id) + '" data-qa="' + esc(qa.id) + '"><div class="q">' + esc(qa.q) + '</div>' + attHtml +
+    return '<article class="qa' + cls + '" id="qa-' + esc(qa.id) + '" data-qa="' + esc(qa.id) + '"><h2 class="q">' + esc(qa.q) + '</h2>' + attHtml +
       '<div class="a">' + inner + (qa.interrupted ? '<p class="hint">回答中断了，上面是收到的部分。</p>' : '') + nb + rt + '</div></article>';
   }
   // 一页的问答。课程的开头那一页：这一集的标题，然后笔记一块一块排下来，分三段；
   // 学习者在某一块旁边问的（near），接在那一块后面；正在回答的也放在那里
   function streamHTML(t, qs) {
     const p = S.pending && S.pending.t === t ? S.pending : null;
-    const pend = () => '<article class="qa' + (p.near ? ' asked' : '') + '"><div class="q">' + esc(p.q) + '</div><div class="a" id="pending">' + pendingInner() + '</div></article>';
+    const pend = () => '<article class="qa' + (p.near ? ' asked' : '') + '"><h2 class="q">' + esc(p.q) + '</h2><div class="a" id="pending">' + pendingInner() + '</div></article>';
     const lessons = !t && COURSE() ? qs.filter(isLesson) : [];
     if (!lessons.length) return qs.map(qaHTML).join('') + (p ? pend() : '');
     const ids = new Set(lessons.map((q) => q.id));
@@ -1572,7 +1583,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       head +
       '<div class="card-quote">' + esc(n.anchor.text) + '</div>' +
       (body ? '<div class="card-body">' + body + '</div>' : '') +
-      '<div class="card-foot"><textarea class="card-input" rows="1" data-t="' + esc(n.t) + '" placeholder="' + (count ? '追问…' : '想问这段什么？') + '">' + esc(S.inputs[n.t] || '') + '</textarea>' +
+      '<div class="card-foot"><textarea class="card-input" id="card-in-' + esc(n.t) + '" name="note-' + esc(n.t) + '" aria-label="在这条备注里追问" rows="1" data-t="' + esc(n.t) + '" placeholder="' + (count ? '追问…' : '想问这段什么？') + '">' + esc(S.inputs[n.t] || '') + '</textarea>' +
       '<div class="card-btns">' + btns + '</div></div></div>';
   }
   // 正在回答：写完的块照常画，最后一块边收边画；文字后面跟一个闪烁的光标
@@ -2087,7 +2098,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   function openGoal() {
     $('modal-title').textContent = '学习目标与阶段小目标';
     paintGoalModal();
-    $('modal').hidden = false;
+    openModal();
   }
 
   // 不知道问什么：让 AI 根据项目和这一页的内容给几个可以接着问的问题；点一条填进输入框，可以改完再问
@@ -2229,6 +2240,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   async function copyText(t) {
     const s = String(t || '');
     try { await navigator.clipboard.writeText(s); toast('已复制到剪贴板。'); return; } catch { /* 退到老办法 */ }
+    const previousFocus = document.activeElement;
     try {
       const ta = document.createElement('textarea');
       ta.value = s;
@@ -2241,11 +2253,12 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       ta.remove();
       toast(ok ? '已复制到剪贴板。' : '复制失败，点「打开笔记本.md」直接复制。');
     } catch { toast('复制失败，点「打开笔记本.md」直接复制。'); }
+    finally { if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true }); }
   }
   async function openNotebook() {
     $('modal-title').textContent = '笔记本';
     $('modal-body').innerHTML = '<p class="where-lead">正在打开笔记本…</p>';
-    $('modal').hidden = false;
+    openModal();
     let j;
     try {
       const r = await fetch('/api/notebook?slug=' + encodeURIComponent(TOPIC.slug), { cache: 'no-store' });
@@ -2331,7 +2344,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       const f = await S.files.read(name);
       $('modal-title').textContent = name;
       $('modal-body').innerHTML = /\.(md|markdown)$/i.test(name) ? '<div class="md">' + md(f.text) + '</div>' : '<pre class="raw">' + esc(f.text) + '</pre>';
-      $('modal').hidden = false;
+      openModal();
     } catch { toast('打不开这个文件。'); }
   }
   let toastTimer = 0;
@@ -2694,7 +2707,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     const sm = x.closest('[data-stmove], [data-stgo]');
     if (sm) { const st = sm.closest('.st'); setStep(st, sm.dataset.stgo != null ? +sm.dataset.stgo : stepOf(st) + +sm.dataset.stmove); return; }
     const zm = x.closest('img[data-zoom]');
-    if (zm) { $('modal-title').textContent = zm.alt || '截图'; $('modal-body').innerHTML = '<img class="zoom" src="' + esc(zm.getAttribute('src')) + '" alt="">'; $('modal').hidden = false; return; }
+    if (zm) { $('modal-title').textContent = zm.alt || '截图'; $('modal-body').innerHTML = '<img class="zoom" src="' + esc(zm.getAttribute('src')) + '" alt="">'; openModal(); return; }
     const pt = x.closest('[data-part]');
     if (pt) { goPart(pt.dataset.part); return; }
     // 标颜色：点小圆圈出一排色块，点色块就标上
@@ -2796,9 +2809,9 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   // 返回：开着地图就先关上地图；不然退回上一步
   $('btn-back').addEventListener('click', goBack);
   $('map-close').addEventListener('click', closeMap);
-  $('modal-close').addEventListener('click', () => { $('modal').hidden = true; });
-  $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) $('modal').hidden = true; });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('modal').hidden = true; hideBar(); closeColorPop(); closeMap(); } });
+  $('modal-close').addEventListener('click', () => { closeModal(); });
+  $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); hideBar(); closeColorPop(); closeMap(); } });
 
   // ---------- 启动 ----------
   S.page = pageFromHash();
