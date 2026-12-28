@@ -140,6 +140,60 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
 .starters button { padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s; }
 .starters button:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); color: var(--ink); }
 .dw svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; fill: var(--ink); font-family: var(--f-body); font-size: 14px; }
+/* 书籍预处理（首页入口）：本机书籍库，提前抽取分章 + 摘要 + ground_check */
+.prep-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+.prep-entry .save-btn { height: 32px; }
+.prep-entry-hint { color: var(--ink-3); font-size: 12.5px; }
+dialog.prepview { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; z-index: 55; background: var(--paper); color: var(--ink); display: none; flex-direction: column; }
+dialog.prepview[open] { display: flex; }
+dialog.prepview::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; }
+dialog.prepview:modal { overscroll-behavior: contain; }
+.prep-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--rule); background: var(--sheet); }
+.prep-bar h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.prep-bar .prep-path { flex: 1 1 240px; min-width: 0; color: var(--ink-3); font: 12px/1.4 var(--f-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-scroll { flex: 1; min-height: 0; overflow: auto; }
+.prep-body { max-width: 960px; margin: 0 auto; padding: 20px 20px 60px; }
+.prep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+.prep-meta { margin: 6px 0 12px; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.prep-ocr { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--r-causes); border-radius: 10px; background: color-mix(in srgb, var(--r-causes) 7%, transparent); font-size: 13.5px; }
+.prep-ocr b { color: var(--ink); }
+.prep-ocr .prep-actions { margin: 8px 0 0; }
+.prep-msg { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.prep-msg.err { color: var(--r-contrast); }
+.prep-ch { margin: 10px 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); overflow: hidden; }
+.prep-ch-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; }
+.prep-id { font: 12px/1.4 var(--f-mono); color: var(--ink-3); }
+.prep-ch-head .prep-title { flex: 1 1 200px; min-width: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.prep-pages { color: var(--ink-3); font-size: 12px; }
+.prep-badge { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--code-bg); color: var(--ink-2); }
+.prep-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.prep-badge.bad { background: color-mix(in srgb, var(--r-contrast) 14%, transparent); color: var(--r-contrast); }
+.prep-detail { padding: 4px 12px 12px; border-top: 1px solid var(--rule); }
+.prep-findings { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--r-contrast) 8%, transparent); color: var(--r-contrast); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prepview .btn { height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+.prepview .btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); color: var(--ink); }
+.prepview .btn:disabled { opacity: .55; cursor: default; }
+.prepview .btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.prepview .linkish { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.prepview .linkish:hover { background: var(--accent-soft); }
+.prepview .hint { color: var(--ink-3); font-size: 13px; margin: 6px 0; }
+.prepview .where-path { font: 12px/1.5 var(--f-mono); color: var(--ink-2); background: var(--code-bg); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.prepview .md { font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
+.prepview .md h1, .prepview .md h2, .prepview .md h3 { margin: 12px 0 6px; line-height: 1.35; }
+.prepview .md h1 { font-size: 18px; }
+.prepview .md h2 { font-size: 16px; }
+.prepview .md h3 { font-size: 14.5px; }
+.prepview .md p { margin: 6px 0; }
+.prepview .md ul, .prepview .md ol { margin: 6px 0; padding-left: 22px; }
+.prepview .md code { font: 12.5px var(--f-mono); background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+.prepview .md pre { background: var(--code-bg); padding: 10px 12px; border-radius: 8px; overflow: auto; }
+.prepview .md pre code { background: none; padding: 0; }
+.prep-book { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.prep-book-main { flex: 1 1 260px; min-width: 0; }
+.prep-book-main b { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+.prep-book-main span { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+.prep-export-title { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; }
+.prep-export-title input { height: 28px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; min-width: 140px; }
 </style>
 
 <main class="home" id="home">
@@ -164,7 +218,7 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
     <div class="refs-head">
       <span class="save-label">学习参照</span>
       <span class="refs-hint">可选，不选就让 AI 自己找资料</span>
-      <button type="button" class="save-btn" id="pick-pdf" title="选一个或多个 PDF 书籍">添加 PDF 书籍…</button>
+      <button type="button" class="save-btn" id="pick-pdf" title="选一个或多个 PDF / EPUB 书籍">添加 PDF / EPUB 书籍…</button>
     </div>
     <div class="refs-list" id="refs-list"></div>
     <div class="refs-add">
@@ -172,12 +226,18 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
       <button type="button" class="save-btn" id="add-url">添加链接</button>
     </div>
   </div>
+  <div class="prep-entry" id="prep-entry">
+    <button type="button" class="save-btn" id="open-prep" title="不用先建学习项目，提前把 PDF / EPUB 抽章、写摘要、核对">书籍预处理（提前处理 PDF / EPUB）</button>
+    <span class="prep-entry-hint">先处理书，之后建项目添加同一本书会自动用上</span>
+  </div>
   <div class="starters" id="starters" hidden></div>
   <p class="status" id="status" hidden></p>
   <div id="projects" hidden><p class="list-h">我的学习</p><div class="list" id="list"></div></div>
   <div id="models" hidden><p class="list-h">思维模型</p><div class="mlist" id="mlist"></div></div>
   <p class="where-home" id="where-home" hidden></p>
 </main>
+<dialog class="prepview" id="prepview" aria-label="书籍预处理"></dialog>
+<script src="/_vendor/marked.min.js"></script>
 <script src="/_vendor/purify.min.js"></script>
 <script type="application/json" id="home-data">__HOME_JSON__</script>
 <script>
@@ -192,7 +252,7 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
     $('where-home').hidden = false;
     $('save-dir').placeholder = '默认：' + data.root;
   }
-  if (location.protocol === 'file:') { $('goal-row').hidden = true; $('save-row').hidden = true; $('refs').hidden = true; }
+  if (location.protocol === 'file:') { $('goal-row').hidden = true; $('save-row').hidden = true; $('refs').hidden = true; $('prep-entry').hidden = true; }
 
   // 多久以前
   function ago(iso) {
@@ -208,7 +268,7 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
   }
   // 一个项目一张卡片，右下角能删（课程那张叠起来的卡片不能删）
   const card = (t) => '<div class="pw"><a class="proj" href="/' + encodeURIComponent(t.slug) + '/"><b>' + esc(t.title) + '</b><p>' + esc(t.last || t.scope) + '</p><span>' +
-    [t.count ? t.count + ' 个问题' : '', t.preparing ? '正在准备' : '', ago(t.at)].filter(Boolean).join(' · ') + '</span></a>' +
+    [t.count ? t.count + ' 个问题' : '', t.plan ? (t.plan.allDone ? '阶段全部完成 ' + t.plan.total + '/' + t.plan.total : '阶段 ' + t.plan.current + '/' + t.plan.total + '：' + (t.plan.title || '')) : '', t.preparing ? '正在准备' : '', ago(t.at)].filter(Boolean).join(' · ') + '</span></a>' +
     '<button type="button" class="pdel' + (delArm === t.slug ? ' arm' : '') + '" data-del="' + esc(t.slug) + '"' + (deleting.has(t.slug) ? ' disabled' : '') + '>' + delLabel(t.slug) + '</button></div>';
   // 删除要点两下：第一下变成「确定删除」，再点才删；点到别处、过 5 秒就恢复。按项目记着，每隔几秒重画列表也还在
   let delArm = null;
@@ -367,13 +427,13 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
   });
   $('reset-dir').addEventListener('click', () => { $('save-dir').value = ''; say(''); $('save-dir').focus(); });
 
-  // 学习参照（可选）：PDF 书籍（本地路径）和网页 / 视频链接；不选就是默认（AI 自己找资料）
+  // 学习参照（可选）：PDF / EPUB 书籍（本地路径）和网页 / 视频链接；不选就是默认（AI 自己找资料）
   let REFS = [];
   const VIDEO_HOSTS = ['bilibili.com', 'b23.tv', 'youtube.com', 'youtu.be', 'vimeo.com', 'douyin.com', 'ixigua.com', 'youku.com', 'iqiyi.com', 'v.qq.com', 'ted.com'];
   const urlKind = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return VIDEO_HOSTS.some((v) => h === v || h.endsWith('.' + v)) ? '视频链接' : '网页链接'; } catch { return '链接'; } };
   const baseName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || p;
   function renderRefs() {
-    $('refs-list').innerHTML = REFS.map((r, i) => '<span class="ref-chip" title="' + esc(r.path || r.url) + '"><b>' + esc(r.path ? 'PDF' : r.kind) + '</b><span>' + esc(r.path ? baseName(r.path) : r.url.replace(/^https?:\/\//, '')) + '</span><button type="button" class="ref-x" data-rm="' + i + '" aria-label="去掉这个参照">×</button></span>').join('');
+    $('refs-list').innerHTML = REFS.map((r, i) => '<span class="ref-chip" title="' + esc(r.path || r.url) + '"><b>' + esc(r.path ? (/\.epub$/i.test(r.path) ? 'EPUB' : 'PDF') : r.kind) + '</b><span>' + esc(r.path ? baseName(r.path) : r.url.replace(/^https?:\/\//, '')) + '</span><button type="button" class="ref-x" data-rm="' + i + '" aria-label="去掉这个参照">×</button></span>').join('');
   }
   function addRef(r) {
     const key = (r.path || r.url || '').toLowerCase();
@@ -392,16 +452,16 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
       const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const j = await r.json();
       if (r.ok && Array.isArray(j.paths)) j.paths.forEach((p) => addRef({ path: p }));
-      else if (!r.ok) say('没能打开文件选择框，可以把 PDF 的完整路径粘贴到下面「链接」栏里按回车。');
-    } catch { say('没能打开文件选择框，可以把 PDF 的完整路径粘贴到下面「链接」栏里按回车。'); }
+      else if (!r.ok) say('没能打开文件选择框，可以把 PDF / EPUB 的完整路径粘贴到下面「链接」栏里按回车。');
+    } catch { say('没能打开文件选择框，可以把 PDF / EPUB 的完整路径粘贴到下面「链接」栏里按回车。'); }
     b.disabled = false;
-    b.textContent = '添加 PDF 书籍…';
+    b.textContent = '添加 PDF / EPUB 书籍…';
   });
   function addRefFromInput() {
     let u = $('ref-url').value.trim();
     if (!u) return;
-    // 直接粘贴本地 PDF 的完整路径也认
-    if (/\.pdf$/i.test(u) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) { addRef({ path: u }); $('ref-url').value = ''; say(''); return; }
+    // 直接粘贴本地 PDF / EPUB 的完整路径也认
+    if (/\.(pdf|epub)$/i.test(u) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) { addRef({ path: u }); $('ref-url').value = ''; say(''); return; }
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = 'https://' + u;
     let ok = false;
     try { const x = new URL(u); ok = (x.protocol === 'http:' || x.protocol === 'https:') && !/\s/.test(u); } catch { /* 不是网址 */ }
@@ -412,6 +472,393 @@ h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); 
   }
   $('add-url').addEventListener('click', addRefFromInput);
   $('ref-url').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addRefFromInput(); } });
+
+  // 书籍预处理（提前处理，不建项目）：所有项目共用本机数据目录下的 books/；建项目后按原文件路径自动匹配
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  let BOOKS = [];
+  let BOOK_TOOLS = {};
+  let BOOKS_BASE = '';
+  let BOOK_EXPORT_BASE = '';
+  let BOOK_EXPORT_DIR = '';
+  try { BOOK_EXPORT_DIR = localStorage.getItem('vl:bookExportDir') || ''; } catch { /* 没有本地存储也行 */ }
+  const bookExportBase = () => (BOOK_EXPORT_DIR || BOOK_EXPORT_BASE || 'F:\\AI study\\书籍导出').replace(/[\\/]+$/, '');
+  let PREP = { source: '', bookId: '', busy: false, msg: '', err: false, detail: null, detailHtml: '', exportTitle: '' };
+  const normPathKey = (p) => String(p || '').replace(/\\/g, '/').toLowerCase();
+  const bookForSource = (p) => BOOKS.find((b) => normPathKey(b.sourcePath) === normPathKey(p)) || null;
+  const findBook = (id) => BOOKS.find((b) => b.id === id) || null;
+  function bookStatusText(b) {
+    if (!b) return '';
+    if (b.kind === 'scanned') return '待 OCR（扫描版）';
+    const n = arr(b.chapters).length;
+    const ok = arr(b.chapters).filter((c) => c.summaryStatus === 'ok').length;
+    const bad = arr(b.chapters).filter((c) => c.summaryStatus === 'failed').length;
+    return '已分章 ' + n + ' 章' + (n ? ' · 摘要 ' + ok + '/' + n : '') + (bad ? ' · 有问题 ' + bad : '') + (b.ocr && b.ocr.done ? ' · 已 OCR' : '');
+  }
+  function mdHtml(src) {
+    const text = String(src == null ? '' : src);
+    if (window.marked && window.DOMPurify) {
+      try { return DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true })); } catch { /* 退回纯文本 */ }
+    }
+    return '<pre>' + esc(text) + '</pre>';
+  }
+  async function refreshBooks() {
+    try {
+      const r = await fetch('/api/books/list', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      BOOKS = arr(j.books);
+      BOOK_TOOLS = j.tools || {};
+      BOOKS_BASE = j.booksBase || '';
+      BOOK_EXPORT_BASE = j.exportBase || '';
+      if (PREP.source && !PREP.bookId) {
+        const b = bookForSource(PREP.source);
+        if (b) PREP.bookId = b.id;
+      }
+      if ($('prepview').open) renderPrepView();
+    } catch { /* 没连上，下一轮再说 */ }
+  }
+  async function prepApi(path, body) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let j = null;
+    try { j = await r.json(); } catch { /* 不是 JSON */ }
+    if (!r.ok) throw new Error((j && (j.message || j.error)) || ('HTTP ' + r.status));
+    return j;
+  }
+  function openPrepLibrary() {
+    PREP = { source: '', bookId: '', busy: false, msg: '', err: false, detail: null, detailHtml: '', exportTitle: '' };
+    const dlg = $('prepview');
+    if (!dlg.open) dlg.showModal();
+    renderPrepView();
+    const back = $('prep-close');
+    if (back) back.focus();
+    refreshBooks();
+  }
+  function closePrep() {
+    const dlg = $('prepview');
+    if (dlg.open) dlg.close();
+    PREP.detail = null; PREP.detailHtml = '';
+  }
+  function openPrepBook(id) {
+    const b = findBook(id);
+    if (!b) return;
+    PREP.source = b.sourcePath || '';
+    PREP.bookId = b.id;
+    PREP.detail = null; PREP.detailHtml = ''; PREP.msg = ''; PREP.err = false; PREP.exportTitle = '';
+    renderPrepView();
+    const back = $('prep-back');
+    if (back) back.focus();
+  }
+  function prepBack() {
+    if (PREP.source || PREP.bookId) {
+      PREP.source = ''; PREP.bookId = '';
+      PREP.detail = null; PREP.detailHtml = ''; PREP.msg = ''; PREP.err = false; PREP.exportTitle = '';
+      renderPrepView();
+      const back = $('prep-close');
+      if (back) back.focus();
+      refreshBooks();
+    } else closePrep();
+  }
+  function prepBadge(c) {
+    if (c.summaryStatus === 'ok') return '<span class="prep-badge ok">检查通过</span>';
+    if (c.summaryStatus === 'failed') return '<span class="prep-badge bad">有问题</span>';
+    return '<span class="prep-badge">未生成</span>';
+  }
+  function renderPrepView() {
+    const view = $('prepview');
+    if (!view || !view.open) return;
+    const oldScroll = view.querySelector('.prep-scroll');
+    const scrollTop = oldScroll ? oldScroll.scrollTop : 0;
+    // 重画后把焦点放回原来的控件（对话框里 innerHTML 重建会丢焦点）
+    const ae = document.activeElement;
+    let focusSel = '';
+    if (ae && view.contains(ae)) {
+      if (ae.id) focusSel = '#' + ae.id;
+      else if (ae.dataset && ae.dataset.prepOpen) focusSel = '[data-prep-open="' + ae.dataset.prepOpen + '"]';
+      else if (ae.dataset && ae.dataset.prepView) focusSel = '[data-prep-view="' + ae.dataset.prepView + '"]';
+      else if (ae.dataset && ae.dataset.prepSum) focusSel = '[data-prep-sum="' + ae.dataset.prepSum + '"]';
+    }
+    const tools = BOOK_TOOLS || {};
+    const exportBase = bookExportBase();
+    const msgHtml = '<p class="prep-msg' + (PREP.err ? ' err' : '') + '" id="prep-msg" role="status"' + (PREP.msg ? '' : ' hidden') + '>' + esc(PREP.msg) + '</p>';
+    // 书籍库列表（没选具体书时）
+    if (!PREP.source && !PREP.bookId) {
+      view.setAttribute('aria-label', '书籍预处理');
+      let html = '<div class="prep-bar"><button type="button" class="btn" id="prep-close">← 返回首页</button><h2>书籍预处理</h2><span class="prep-path">本机书籍库（各项目共用）</span></div><div class="prep-scroll"><div class="prep-body">';
+      html += '<p class="prep-meta">不用先建学习项目，提前把 PDF / EPUB 抽成文字、按章节切开，并逐章生成摘要、用 ground_check 核对。处理结果存在本机书籍库里；之后建项目添加同一本书作参照时，答题会自动用上分章和摘要。</p>';
+      if (BOOKS_BASE) html += '<p class="prep-meta">书籍库：<span class="where-path" style="display:inline-block">' + esc(BOOKS_BASE) + '</span>　导出文件夹：<span class="where-path" style="display:inline-block">' + esc(exportBase) + '</span>' + (BOOK_EXPORT_DIR ? '（自定义）' : '（默认）') + '</p>';
+      const warn = [];
+      if (!tools.pdftotext) warn.push('本机没找到 pdftotext（Poppler）：PDF 暂时不能预处理，EPUB 不受影响。在终端运行 winget install --id oschwartz10612.Poppler -e --accept-package-agreements --accept-source-agreements，装完重开 Vibe Learning。');
+      if (!tools.ocrmypdf && !(tools.pdftoppm && tools.tesseract)) warn.push('扫描版 PDF 的 OCR 需要 ocrmypdf，或者 pdftoppm + tesseract；本机还没装齐，扫描版暂不能 OCR。');
+      if (warn.length) html += '<div class="prep-ocr"><b>缺少 PDF 预处理工具</b>' + warn.map((w) => '<p class="hint" style="color:var(--ink-2);margin:4px 0 0">' + esc(w) + '</p>').join('') + '</div>';
+      html += '<div class="prep-actions"><button type="button" class="btn sm" id="prep-add"' + (PREP.busy ? ' disabled' : '') + '>' + (PREP.busy ? '处理中…' : '添加 PDF / EPUB 文件…') + '</button>' +
+        '<button type="button" class="btn sm" id="prep-pick-export"' + (PREP.busy ? ' disabled' : '') + '>选择导出文件夹…</button>' +
+        (BOOK_EXPORT_DIR ? '<button type="button" class="btn sm" id="prep-reset-export"' + (PREP.busy ? ' disabled' : '') + '>用默认导出文件夹</button>' : '') +
+        '</div>';
+      if (!BOOKS.length) html += '<p class="hint">还没有预处理过的书。点上面按钮选 PDF / EPUB；扫描版 PDF 会提示先 OCR。</p>';
+      else html += BOOKS.map((b) => {
+        const n = arr(b.chapters).length;
+        const line = String(b.format || '').toUpperCase() + ' · ' + bookStatusText(b) + (n ? ' · 分章方式 ' + (b.outlineSource || '') : '') + (b.exportedTo ? ' · 已导出' : '') + (b.sourceMissing ? ' · 原书不在本机' : '');
+        return '<div class="prep-book"><div class="prep-book-main"><b>' + esc(b.name) + '</b><span>' + esc(line) + '</span><span title="' + esc(b.sourcePath || '') + '">' + esc(b.sourcePath || '') + '</span></div>' +
+          '<button type="button" class="btn sm" data-prep-open="' + esc(b.id) + '">打开预处理</button></div>';
+      }).join('');
+      html += msgHtml + '</div></div>';
+      view.innerHTML = html;
+      const sc = view.querySelector('.prep-scroll');
+      if (sc) sc.scrollTop = scrollTop;
+      bindLibView();
+      (() => { if (!focusSel) return; try { const el = view.querySelector(focusSel); if (el && !el.disabled) el.focus({ preventScroll: true }); } catch { /* 忽略 */ } })();
+      return;
+    }
+    const b = PREP.bookId ? findBook(PREP.bookId) : bookForSource(PREP.source);
+    if (b) PREP.bookId = b.id;
+    const srcName = String(PREP.source || '').split(/[\\/]/).filter(Boolean).pop() || '书';
+    view.setAttribute('aria-label', b ? ('书籍预处理：' + b.name) : '书籍预处理');
+    let html = '<div class="prep-bar"><button type="button" class="btn" id="prep-back">← 书籍列表</button><h2>' + esc(b ? b.name : srcName) + '</h2><span class="prep-path" title="' + esc(PREP.source) + '">' + esc(PREP.source) + '</span></div><div class="prep-scroll"><div class="prep-body">';
+    if (!b) {
+      html += '<p class="prep-meta">把这本书抽成文字、按章节切开，存到本机书籍库（各项目共用）；之后可以逐章让 AI 写摘要，并用 ground_check 核对摘要里的说法都能在对应章节原文里找到。</p>' +
+        '<div class="prep-actions"><button type="button" class="btn sm" id="prep-extract"' + (PREP.busy ? ' disabled' : '') + '>' + (PREP.busy ? '处理中…' : '提取文本并分章') + '</button></div>';
+    } else {
+      const fmt = String(b.format || '').toUpperCase();
+      const ocrLabel = b.ocr && b.ocr.done ? ' · 已 OCR（' + (b.ocr.engine === 'ocr-pdf' ? '已有 OCR 版' : b.ocr.engine) + '）' : '';
+      html += '<p class="prep-meta">格式 ' + esc(fmt) + ' · ' + esc(b.pages) + ' 页/节 · ' + esc(b.chars) + ' 字 · 分章 ' + arr(b.chapters).length + ' 章 · 分章方式 ' + esc(b.outlineSource) + ocrLabel + '</p>';
+      if (b.sourceMissing) html += '<div class="prep-ocr"><b>原书不在本机。</b> 这个预处理文件夹可能是从别的电脑拷来的，原书路径 <span class="where-path">' + esc(b.sourcePath || '') + '</span> 不在这台电脑。关联本机上的原书后，导出才能带上原书副本、扫描版才能重新 OCR。<div class="prep-actions"><button type="button" class="btn sm" id="prep-relink"' + (PREP.busy ? ' disabled' : '') + '>关联本机原书…</button></div></div>';
+      if (b.kind === 'scanned') {
+        html += '<div class="prep-ocr"><b>这是扫描版 PDF，没有文字层。</b> 三条路：手里已经有 OCR 过的 PDF，用「改用另一份 OCR 版 PDF」；或者在这里先 OCR 再抽取（原文件不会被改）。' +
+          '<div class="prep-actions">' +
+          '<button type="button" class="btn sm" id="prep-ocr-my" title="用 ocrmypdf 生成带文字层的副本再抽取"' + (tools.ocrmypdf && !PREP.busy ? '' : ' disabled') + '>用 ocrmypdf OCR 后抽取</button>' +
+          '<button type="button" class="btn sm" id="prep-ocr-ts" title="用 pdftoppm + tesseract 逐页 OCR"' + (tools.pdftoppm && tools.tesseract && !PREP.busy ? '' : ' disabled') + '>逐页 OCR（pdftoppm + tesseract）</button>' +
+          '<button type="button" class="btn sm" id="prep-ocr-pick"' + (PREP.busy ? ' disabled' : '') + '>改用另一份 OCR 版 PDF…</button></div>' +
+          (tools.ocrmypdf ? '' : '<p class="hint">本机没有 ocrmypdf；可以 pip install ocrmypdf，或者用逐页 OCR（需要 pdftoppm + tesseract，本机' + (tools.pdftoppm && tools.tesseract ? '已具备' : '缺工具') + '）。</p>') +
+          (tools.tesseract && !arr(tools.tesseractLangs).includes('chi_sim') ? '<p class="hint">Tesseract 没装中文语言包 chi_sim，中文扫描件识别效果会差；可把 chi_sim.traineddata 放进 tessdata 目录。</p>' : '') +
+          '</div>';
+      } else {
+        const n = arr(b.chapters).length;
+        const ok = arr(b.chapters).filter((c) => c.summaryStatus === 'ok').length;
+        html += '<div class="prep-actions">' +
+          '<button type="button" class="btn sm" id="prep-reextract"' + (PREP.busy ? ' disabled' : '') + '>重新抽取</button>' +
+          '<button type="button" class="btn sm" id="prep-sum-all"' + (PREP.busy || !n ? ' disabled' : '') + '>' + (ok ? '生成未完成的摘要' : '全部生成摘要') + '</button>' +
+          '<button type="button" class="btn sm" id="prep-check"' + (PREP.busy || !n ? ' disabled' : '') + '>重跑 ground_check</button>' +
+          '<button type="button" class="btn sm" id="prep-open-dir">打开书籍文件夹</button>' +
+          '<label class="prep-export-title">导出分类 <input type="text" id="prep-export-title" maxlength="60" placeholder="未分类" value="' + esc(PREP.exportTitle) + '"></label>' +
+          '<button type="button" class="btn sm" id="prep-export"' + (PREP.busy ? ' disabled' : '') + '>导出到 ' + esc(exportBase) + '</button>' +
+          '<button type="button" class="btn sm" id="prep-pick-export"' + (PREP.busy ? ' disabled' : '') + ' title="换一个导出文件夹（会复制原书和分章摘要）">选择导出文件夹…</button>' +
+          (BOOK_EXPORT_DIR ? '<button type="button" class="btn sm" id="prep-reset-export"' + (PREP.busy ? ' disabled' : '') + '>用默认</button>' : '') +
+          (b.exportedTo ? '<button type="button" class="btn sm" id="prep-open-export">打开导出文件夹</button>' : '') +
+          '</div>';
+        html += '<p class="prep-meta">导出文件夹：<span class="where-path" style="display:inline-block">' + esc(exportBase) + '</span>（导出会复制原书文件和章节/摘要到 导出文件夹/分类/书名/）</p>';
+        if (b.exportedTo) html += '<p class="prep-meta">已导出：<span class="where-path" style="display:inline-block">' + esc(b.exportedTo) + '</span></p>';
+        html += '<p class="prep-meta">摘要逐章生成（默认 haiku，可在 settings.json 用 pdfSummaryModel 改），生成后自动跑 ground_check；有问题的会自动带问题重试一次。</p>';
+        html += arr(b.chapters).map((c) => {
+          const open = PREP.detail === c.id;
+          return '<div class="prep-ch" data-ch="' + esc(c.id) + '"><div class="prep-ch-head"><span class="prep-id">' + esc(c.id) + '</span><span class="prep-title">' + esc(c.title) + '</span>' + (c.skippable ? '<span class="prep-badge" title="' + esc(c.skipReason || '预处理判定为可略') + '">可略</span>' : '') + '<span class="prep-pages">页 ' + esc(c.pageStart || '') + '-' + esc(c.pageEnd || '') + '</span>' + prepBadge(c) +
+            '<button type="button" class="btn sm" data-prep-sum="' + esc(c.id) + '"' + (PREP.busy ? ' disabled' : '') + '>' + (c.summaryStatus === 'ok' ? '重新生成' : c.summaryStatus === 'failed' ? '重试' : '生成摘要') + '</button>' +
+            '<button type="button" class="linkish" data-prep-view="' + esc(c.id) + '">' + (open ? '收起' : '查看') + '</button></div>' +
+            (open ? '<div class="prep-detail" id="prep-detail">' + (PREP.detailHtml || '<p class="hint">加载中…</p>') + '</div>' : '') + '</div>';
+        }).join('');
+      }
+    }
+    html += msgHtml + '</div></div>';
+    view.innerHTML = html;
+    const sc = view.querySelector('.prep-scroll');
+    if (sc) sc.scrollTop = scrollTop;
+    bindPrepView();
+    (() => { if (!focusSel) return; try { const el = view.querySelector(focusSel); if (el && !el.disabled) el.focus({ preventScroll: true }); } catch { /* 忽略 */ } })();
+  }
+  function bindLibView() {
+    const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+    on('prep-close', closePrep);
+    on('prep-add', prepAddFiles);
+    on('prep-pick-export', prepPickExportDir);
+    on('prep-reset-export', prepResetExportDir);
+    on('prep-relink', prepRelink);
+    $('prepview').querySelectorAll('[data-prep-open]').forEach((el) => el.addEventListener('click', () => openPrepBook(el.dataset.prepOpen)));
+  }
+  function bindPrepView() {
+    const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+    on('prep-back', prepBack);
+    on('prep-extract', () => { PREP.detail = null; prepExtract(); });
+    on('prep-ocr-my', () => prepOcr('ocrmypdf'));
+    on('prep-ocr-ts', () => prepOcr('tesseract'));
+    on('prep-ocr-pick', prepPickOcrSource);
+    on('prep-reextract', () => { PREP.detail = null; prepExtract(); });
+    on('prep-sum-all', () => prepSummarize(null));
+    on('prep-check', prepCheck);
+    on('prep-export', prepExport);
+    on('prep-open-dir', () => prepOpen('dir'));
+    on('prep-open-export', () => prepOpen('export'));
+    on('prep-pick-export', prepPickExportDir);
+    on('prep-reset-export', prepResetExportDir);
+    on('prep-relink', prepRelink);
+    const et = $('prep-export-title');
+    if (et) et.addEventListener('input', () => { PREP.exportTitle = et.value; });
+    $('prepview').querySelectorAll('[data-prep-sum]').forEach((el) => el.addEventListener('click', () => prepSummarize(el.dataset.prepSum)));
+    $('prepview').querySelectorAll('[data-prep-view]').forEach((el) => el.addEventListener('click', () => openPrepDetail(el.dataset.prepView)));
+  }
+  async function prepAddFiles() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在选择文件…';
+    renderPrepView();
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok) { PREP.busy = false; PREP.msg = '没能打开文件选择框。'; PREP.err = true; renderPrepView(); return; }
+      const paths = arr(j.paths).filter((p) => /\.(pdf|epub)$/i.test(p));
+      if (!paths.length) { PREP.busy = false; PREP.msg = ''; renderPrepView(); return; }
+      PREP.source = paths[0];
+      const ex0 = bookForSource(paths[0]);
+      PREP.bookId = ex0 ? ex0.id : '';
+      PREP.detail = null; PREP.detailHtml = '';
+      if (paths.length === 1) { PREP.busy = false; renderPrepView(); await prepExtract(); return; }
+      // 多选：逐本抽取；已有且不是扫描版就跳过；遇到扫描版停下来显示 OCR 面板
+      let scanned = '';
+      for (let i = 0; i < paths.length; i++) {
+        const p = paths[i];
+        const ex = bookForSource(p);
+        if (ex && ex.kind !== 'scanned') continue;
+        PREP.source = p; PREP.bookId = ex ? ex.id : '';
+        PREP.busy = true; PREP.msg = '正在提取文本并分章（' + (i + 1) + '/' + paths.length + '）：' + baseName(p) + '…';
+        renderPrepView();
+        const res = await prepApi('/api/books/extract', { path: p });
+        await refreshBooks();
+        const nb = res.book || bookForSource(p);
+        if (nb && nb.kind === 'scanned') { scanned = p; break; }
+      }
+      PREP.source = scanned || paths[0];
+      const fb = bookForSource(PREP.source);
+      PREP.bookId = fb ? fb.id : '';
+      PREP.busy = false;
+      PREP.msg = scanned ? '有一本是扫描版 PDF，需要先 OCR。' : '已提取分章。';
+      renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepExtract() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在提取文本并分章…'; renderPrepView();
+    try {
+      const j = await prepApi('/api/books/extract', { path: PREP.source });
+      if (j.book) PREP.bookId = j.book.id;
+      PREP.busy = false;
+      PREP.msg = j.needsOcr ? '这是扫描版 PDF，没有文字层，需要先 OCR。' : '';
+      await refreshBooks();
+      renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepOcr(engine, sourcePath) {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false;
+    PREP.msg = engine === 'ocrmypdf' ? '正在用 ocrmypdf OCR（可能要几分钟）…' : engine === 'tesseract' ? '正在逐页 OCR（pdftoppm + tesseract，可能要几分钟）…' : '正在按这份 OCR 版 PDF 重新抽取…';
+    renderPrepView();
+    try {
+      const body = { bookId: PREP.bookId, engine: engine || '' };
+      if (sourcePath) body.sourcePath = sourcePath;
+      const j = await prepApi('/api/books/ocr', body);
+      if (j.book) { PREP.bookId = j.book.id; if (sourcePath) PREP.source = j.book.sourcePath; }
+      PREP.busy = false; PREP.msg = '抽取完成，已分章。';
+      await refreshBooks();
+      renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepPickOcrSource() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !arr(j.paths).length) return;
+      const p = arr(j.paths).find((x) => /\.pdf$/i.test(x));
+      if (!p) return;
+      await prepOcr('', p);
+    } catch (e) { PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepSummarize(chapterId) {
+    if (PREP.busy) return;
+    const b = findBook(PREP.bookId);
+    if (!b) return;
+    const list = chapterId ? [chapterId] : arr(b.chapters).filter((c) => c.summaryStatus !== 'ok').map((c) => c.id);
+    if (!list.length) { PREP.msg = '所有章节摘要都已通过 ground_check。'; PREP.err = false; renderPrepView(); return; }
+    PREP.busy = true; PREP.err = false;
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i];
+      PREP.msg = chapterId ? '正在生成 ' + id + ' 的摘要并 ground_check…' : '正在生成摘要 ' + (i + 1) + '/' + list.length + '：' + id + '…';
+      renderPrepView();
+      try {
+        await prepApi('/api/books/summarize', { bookId: PREP.bookId, chapter: id });
+      } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); return; }
+      await refreshBooks();
+      renderPrepView();
+    }
+    PREP.busy = false; PREP.msg = '摘要生成完成。'; renderPrepView();
+  }
+  async function prepCheck() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在重跑 ground_check…'; renderPrepView();
+    try { await prepApi('/api/books/check', { bookId: PREP.bookId }); PREP.busy = false; PREP.msg = 'ground_check 跑完了。'; await refreshBooks(); renderPrepView(); }
+    catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepRelink() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !arr(j.paths).length) return;
+      const p = arr(j.paths).find((x) => /\.(pdf|epub)$/i.test(x)) || arr(j.paths)[0];
+      const res = await prepApi('/api/books/relink', { bookId: PREP.bookId, path: p });
+      if (res.book) { PREP.source = res.book.sourcePath || PREP.source; PREP.bookId = res.book.id || PREP.bookId; }
+      PREP.msg = '已关联原书：' + ((res.book && res.book.name) || p); PREP.err = false;
+      await refreshBooks(); renderPrepView();
+    } catch (e) { PREP.msg = '关联失败：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepPickExportDir() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !j.path) return;
+      BOOK_EXPORT_DIR = j.path;
+      try { localStorage.setItem('vl:bookExportDir', j.path); } catch { /* ignore */ }
+      PREP.msg = '导出文件夹改为：' + j.path; PREP.err = false;
+      renderPrepView();
+    } catch (e) { PREP.msg = '没能打开文件夹选择框：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  function prepResetExportDir() {
+    BOOK_EXPORT_DIR = '';
+    try { localStorage.removeItem('vl:bookExportDir'); } catch { /* ignore */ }
+    PREP.msg = '导出文件夹改回默认：' + bookExportBase(); PREP.err = false;
+    renderPrepView();
+  }
+  async function prepExport() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在导出（含原书副本）…'; renderPrepView();
+    try {
+      const j = await prepApi('/api/books/export', { bookId: PREP.bookId, projectTitle: String(PREP.exportTitle || '').trim() || '未分类', dir: bookExportBase() });
+      PREP.busy = false; PREP.msg = '已导出（含原书副本）到：' + j.dir; await refreshBooks(); renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepOpen(which) {
+    if (!PREP.bookId) return;
+    try {
+      const j = await prepApi('/api/books/open', { bookId: PREP.bookId, which });
+      PREP.msg = '已打开文件夹：' + (j.path || ''); PREP.err = false;
+      renderPrepView();
+    } catch (e) { PREP.msg = '打不开：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function openPrepDetail(chapterId) {
+    if (PREP.detail === chapterId) { PREP.detail = null; PREP.detailHtml = ''; renderPrepView(); return; }
+    PREP.detail = chapterId; PREP.detailHtml = '<p class="hint">加载中…</p>'; renderPrepView();
+    const b = findBook(PREP.bookId);
+    const c = b && arr(b.chapters).find((x) => x.id === chapterId);
+    if (!b || !c) return;
+    let html = '';
+    try {
+      const r = await fetch('/api/books/file?book=' + encodeURIComponent(b.id) + '&path=' + encodeURIComponent(c.summaryFile), { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); html += '<div class="md">' + mdHtml(String(j.text || '')) + '</div>'; }
+      else html += '<p class="hint">摘要还没生成。</p>';
+    } catch { html += '<p class="hint">读不到摘要文件。</p>'; }
+    if (arr(c.findings).length) html += '<div class="prep-findings">' + arr(c.findings).map((f) => '· ' + esc(f.message || JSON.stringify(f))).join('\n') + '</div>';
+    PREP.detailHtml = html;
+    if (PREP.detail === chapterId) renderPrepView();
+  }
+  $('open-prep').addEventListener('click', openPrepLibrary);
+  $('prepview').addEventListener('close', () => { PREP.detail = null; PREP.detailHtml = ''; });
 
   // 写了一句话：开一个新项目，跳进去，让它回答这句话
   let busy = false;

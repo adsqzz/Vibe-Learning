@@ -59,6 +59,15 @@ export function listTopics(root, extra = {}) {
   return projectDirs(root, extra).map((slug) => {
     const dir = dirOf(root, slug, extra);
     const topic = readJson(path.join(dir, 'topic.json')) ?? {};
+    const planSteps = Array.isArray(topic.plan) ? topic.plan.filter((p) => p && str(p.title)) : [];
+    const planDone = planSteps.filter((p) => p.done).length;
+    const planCur = planSteps.findIndex((p) => !p.done);
+    const plan = planSteps.length ? {
+      total: planSteps.length, done: planDone,
+      current: planCur >= 0 ? planCur + 1 : planSteps.length,
+      title: planCur >= 0 ? String(planSteps[planCur].title) : '',
+      allDone: planCur < 0,
+    } : null;
     const qas = readQAs(dir);
     qas.sort((a, b) => String(a.at ?? '').localeCompare(String(b.at ?? '')));
     // 复述页里说的话不算问题；什么时候用过，复述也算。课程项目里预先放好的笔记（带 lesson）不算问题
@@ -73,6 +82,7 @@ export function listTopics(root, extra = {}) {
       last: last ? last.q : '',
       at: qas[qas.length - 1]?.at || topic.createdAt || '',
       preparing: !!topic.preparing,
+      plan,
       // 课程项目：属于哪门课、第几集。首页把同一门课的几集收成一张卡片，点进去是这门课的页
       course: topic.course && str(topic.course.name) ? { id: str(topic.course.id) ? topic.course.id : topic.course.name, name: topic.course.name, no: topic.course.no, total: topic.course.total, teacher: topic.course.teacher || '', duration: topic.course.duration || '' } : null,
     };

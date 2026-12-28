@@ -42,7 +42,7 @@ powershell -NoProfile -Command "Start-Process 'http://127.0.0.1:4178/<slug>/?ask
 - 在首页写一句想学的东西，按回车。AI 一边讲一边画图；有先后的事，图会分几页，点「下一步」往下翻。
 - 哪一段没看懂，用鼠标选中它，点「问 Claude」，问答会挂在旁边；还能在旁边接着追问，或者点开成一整页。
 - 想看看自己懂没懂：鼠标移到回答上，点右上角的复述图标，用自己的话讲一遍，AI 会把他讲的画出来、帮他改对。改好的图能收进首页的「思维模型」。
-- 用的是他自己 Claude Code 的额度，每个回答用 Opus，比平时聊天花得多。学习记录只存在这台电脑的 `~/.vibe-learning/` 里。
+- 用的是他自己 Claude Code 的额度，每个回答用 Opus，比平时聊天花得多。学习记录只存在这台电脑的 `~/.vibe-learning/` 里；首页还能「书籍预处理」PDF/EPUB（书籍库、笔记、默认导出在 `F:\AI study\`，没有 F 盘会退到 `%USERPROFILE%\VibeLearning笔记本\`）。PDF 分章需要系统装有 Poppler（`pdftotext`/`pdftoppm`），扫描版 OCR 还需 Tesseract；缺工具时首页和计划弹窗会提示 winget 命令，不装也不影响普通学习和 EPUB。
 
 ## 更新
 
@@ -63,6 +63,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$VL/install.ps1"
 - **点图标没反应、首页打不开**：运行 `node "$VL/serve.mjs"` 看它说什么；日志在 `~/.vibe-learning/server.log`。端口被占了，告诉他是哪个程序占的。
 - **页面上说「找不到 claude 命令」**：Claude Code 换了位置或者重装过，运行 `node "$VL/setup.mjs"` 重新做启动器（它会把找到的 `claude.exe` 位置记进去）。
 - **页面上说「没有登录」**：让他在终端运行 `claude`，照提示登录。
+- **PDF 预处理说找不到 pdftotext**：新机器没装 Poppler，在终端运行 `winget install --id oschwartz10612.Poppler -e --accept-package-agreements --accept-source-agreements`，重开终端后重启 Vibe Learning（扫描版 OCR 可选再装 `UB-Mannheim.TesseractOCR` 和中文语言包 chi_sim）。
 - **页面上说「连不上 Claude」**：先看终端里的 Claude Code 能不能用。他上网要开代理的话，让他打开代理。Windows 的代理要设在系统或用户环境变量里（`http_proxy` / `https_proxy`）；启动器做的时候把 PATH 记死了，代理环境变量每次启动都会重新读，改过以后重新点一下图标（服务已经开着的，先运行 `node "$VL/serve.mjs" stop`）。
 - **用量到上限**：等额度恢复再问。
 

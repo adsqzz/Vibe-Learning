@@ -153,6 +153,34 @@ if (-not $Node) {
 }
 Write-Host "  用这个：$Node（$(& $Node -v)）"
 
+# ---------- 3.5 PDF 预处理工具（可选，不自动安装） ----------
+Step '检查 PDF / EPUB 预处理工具（可选）'
+$hasPdf = Get-Command pdftotext -ErrorAction SilentlyContinue
+$hasTess = Get-Command tesseract -ErrorAction SilentlyContinue
+$hasOcr = Get-Command ocrmypdf -ErrorAction SilentlyContinue
+if ($hasPdf) {
+  Write-Host '  pdftotext（文本 PDF 分章抽取）已有'
+} else {
+  Write-Host '  没找到 pdftotext：PDF 预处理要用它（EPUB 和普通学习不需要）。装法：' -ForegroundColor Yellow
+  Write-Host '    winget install --id oschwartz10612.Poppler -e --accept-package-agreements --accept-source-agreements'
+  Write-Host '  装完重开终端，再运行一次 install.ps1（让启动器带上新的 PATH）。'
+}
+if ($hasOcr -or ($hasTess -and (Get-Command pdftoppm -ErrorAction SilentlyContinue))) {
+  Write-Host '  扫描版 PDF 的 OCR 工具已有'
+} else {
+  Write-Host '  没找到 ocrmypdf / tesseract（或 pdftoppm）：扫描版 PDF 的 OCR 不可用（不影响文本 PDF / EPUB）。需要的话：' -ForegroundColor Yellow
+  Write-Host '    winget install --id UB-Mannheim.TesseractOCR -e --accept-package-agreements --accept-source-agreements'
+  Write-Host '  若 tesseract 仍找不到，把 C:\Program Files\Tesseract-OCR 加到用户 PATH；'
+  Write-Host '  中文扫描件还需要把 chi_sim.traineddata 放进 Tesseract 的 tessdata 目录（只自带 eng 时中文识别差）。'
+}
+if ($hasTess) {
+  $tessSrc = if ($hasTess.Path) { $hasTess.Path } else { $hasTess.Source }
+  $langs = & $tessSrc --list-langs 2>$null
+  if ($langs -and -not ($langs -match 'chi_sim')) {
+    Write-Host '  提示：Tesseract 没有中文语言包 chi_sim，中文扫描件识别效果会差。' -ForegroundColor Yellow
+  }
+}
+
 # ---------- 4. 图标、快捷方式、打开 ----------
 Step '做图标，打开首页'
 & $Node (Join-Path $Dir 'setup.mjs')

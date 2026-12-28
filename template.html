@@ -620,6 +620,61 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
 .ref-note { margin-top: 2px; color: var(--ink-2); font-size: 12.5px; }
 .ref-del { flex: none; padding: 2px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink-3); font: inherit; font-size: 12.5px; cursor: pointer; }
 .ref-del:hover { background: var(--rule); color: var(--ink); }
+/* 书籍参照预处理页（PDF / EPUB）：分章、OCR、摘要、ground_check、导出 */
+dialog.prepview { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; z-index: 55; background: var(--paper); color: var(--ink); display: none; flex-direction: column; }
+dialog.prepview[open] { display: flex; }
+dialog.prepview::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; }
+dialog.prepview:modal { overscroll-behavior: contain; }
+.prep-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--rule); background: var(--sheet); }
+.prep-bar h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.prep-bar .prep-path { flex: 1 1 240px; min-width: 0; color: var(--ink-3); font: 12px/1.4 var(--f-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-scroll { flex: 1; min-height: 0; overflow: auto; }
+.prep-body { max-width: 960px; margin: 0 auto; padding: 20px 20px 60px; }
+.prep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+.prep-meta { margin: 6px 0 12px; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.prep-ocr { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--r-causes); border-radius: 10px; background: color-mix(in srgb, var(--r-causes) 7%, transparent); font-size: 13.5px; }
+.prep-ocr b { color: var(--ink); }
+.prep-ocr .prep-actions { margin: 8px 0 0; }
+.prep-msg { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.prep-msg.err { color: var(--r-contrast); }
+.prep-ch { margin: 10px 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); overflow: hidden; }
+.prep-ch-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; }
+.prep-id { font: 12px/1.4 var(--f-mono); color: var(--ink-3); }
+.prep-ch-head .prep-title { flex: 1 1 200px; min-width: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.prep-pages { color: var(--ink-3); font-size: 12px; }
+.prep-badge { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--code-bg); color: var(--ink-2); }
+.prep-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.prep-badge.bad { background: color-mix(in srgb, var(--r-contrast) 14%, transparent); color: var(--r-contrast); }
+.prep-detail { padding: 4px 12px 12px; border-top: 1px solid var(--rule); }
+.prep-detail .md { font-size: 13.5px; }
+.prep-findings { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--r-contrast) 8%, transparent); color: var(--r-contrast); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prep-export-title { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; }
+.prep-export-title input { height: 28px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; min-width: 140px; }
+/* 按计划分配书籍弹窗 */
+.plan-book { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); font-size: 13px; }
+.plan-book-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plan-book-head b { font-size: 14px; overflow-wrap: anywhere; }
+.plan-book select { height: 28px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; max-width: 100%; }
+.plan-book details { margin-top: 6px; }
+.plan-book summary { cursor: pointer; color: var(--ink-2); font-size: 12.5px; }
+.plan-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 10px; margin-top: 6px; max-height: 220px; overflow: auto; font-size: 12.5px; }
+.plan-chs label { display: flex; gap: 5px; align-items: flex-start; cursor: pointer; }
+.plan-ch-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.plan-skip-tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--code-bg); color: var(--ink-2); font-size: 11px; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+.g-step-cur { color: var(--accent); font-weight: 600; font-size: 12px; margin-left: 6px; }
+.plan-phase-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0 4px; border-top: 1px dashed var(--rule); margin-top: 6px; }
+.plan-phase-row select { height: 28px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12.5px; max-width: 100%; }
+.plan-ch-summary { flex: 1 1 160px; min-width: 0; color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.plan-icon-btn { width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink-2); cursor: pointer; font: inherit; font-size: 16px; line-height: 1; padding: 0; }
+.plan-icon-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.plan-icon-btn:disabled { opacity: .45; cursor: default; }
+.plan-del { margin-left: auto; color: var(--ink-3); }
+.plan-del:hover { color: var(--r-contrast); }
+.plan-pick-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 12px; margin-top: 10px; max-height: 48vh; overflow: auto; font-size: 13px; }
+.plan-pick-chs label { display: flex; gap: 5px; align-items: flex-start; cursor: pointer; }
+.plan-ch-taken { opacity: .55; cursor: default !important; }
+.plan-taken-tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--code-bg); color: var(--ink-2); font-size: 11px; }
 /* 学习目标弹窗 */
 .goal-edit textarea { display: block; width: 100%; min-height: 60px; resize: vertical; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; line-height: 1.55; }
 .goal-edit textarea:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
@@ -714,8 +769,10 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
 <div class="selbar" id="selbar" role="toolbar" aria-label="选中的这段" hidden></div>
 <div class="cpop" id="cpop" role="menu" aria-label="给这一页标颜色" hidden></div>
 <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="modal-box"><div class="modal-head"><b id="modal-title"></b><button type="button" class="btn sm" id="modal-close">关闭</button></div><div class="modal-body" id="modal-body"></div></div></dialog>
+<dialog class="modal" id="pickmodal" aria-labelledby="pickmodal-title"><div class="modal-box"><div class="modal-head"><b id="pickmodal-title"></b><button type="button" class="btn sm" id="pickmodal-x">关闭</button></div><div class="modal-body" id="pickmodal-body"></div></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="vid" id="vid" hidden><div class="vid-head" id="vid-head"><b id="vid-title">视频</b><button type="button" class="btn sm" id="vid-size">放大</button><button type="button" class="btn sm" id="vid-close">关闭</button></div><video id="vid-el" controls preload="none" playsinline></video></div>
+<dialog class="prepview" id="prepview" aria-label="书籍预处理"></dialog>
 
 <script src="/_vendor/marked.min.js"></script>
 <script src="/_vendor/purify.min.js"></script>
@@ -743,7 +800,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     if (!d.open) d.showModal();
     if (focusSel) { const el = document.querySelector(focusSel); if (el) el.focus(); }
   }
-  function closeModal() { const d = $('modal'); if (d.open) d.close(); }
+  function closeModal() { const p = $('pickmodal'); if (p && p.open) p.close(); const d = $('modal'); if (d.open) d.close(); }
   function openWhere() {
     const rows = [
       ['问答（每条回答一个文件：文字、图、标记、备注、复述、收进思维模型的图）', dirJoin('data', 'qa') + (DIR ? DIR_SEP : '')],
@@ -761,7 +818,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   // 学习参照：给已经有内容的项目加 / 去掉 PDF 书、网页和视频链接（存进 topic.json 的 sources）
   const REF_VIDEO = ['bilibili.com', 'b23.tv', 'youtube.com', 'youtu.be', 'vimeo.com', 'douyin.com', 'ixigua.com', 'youku.com', 'iqiyi.com', 'v.qq.com', 'ted.com'];
   const refKind = (s) => {
-    if (s.path) return /\.pdf$/i.test(s.path) ? 'PDF' : '文件';
+    if (s.path) return /\.pdf$/i.test(s.path) ? 'PDF' : /\.epub$/i.test(s.path) ? 'EPUB' : '文件';
     try { const h = new URL(s.url).hostname.replace(/^www\./, ''); return REF_VIDEO.some((v) => h === v || h.endsWith('.' + v)) ? '视频链接' : '网页链接'; } catch { return '链接'; }
   };
   const refName = (s) => (s.path ? String(s.path).split(/[\\/]/).filter(Boolean).pop() || s.path : String(s.url || '').replace(/^https?:\/\//, ''));
@@ -771,8 +828,17 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     const box = $('ref-list');
     if (!box) return;
     box.innerHTML = list.length
-      ? list.map((s, i) => '<div class="ref-item"><span class="ref-badge">' + esc(refKind(s)) + '</span><div class="ref-main"><div class="ref-name" title="' + esc(s.path || s.url) + '">' + esc(refName(s)) + '</div>' + (s.note ? '<div class="ref-note">' + esc(s.note) + '</div>' : '') + '</div><button type="button" class="ref-del" data-refdel="' + i + '" title="去掉这个参照">去掉</button></div>').join('')
-      : '<p class="refs-empty">还没有学习参照。可以加 PDF 书籍，或者网页 / 视频链接；不填就是 AI 自己找资料。</p>';
+      ? list.map((s, i) => {
+        const isBook = !!(s.path && /\.(pdf|epub)$/i.test(s.path));
+        const b = isBook ? bookForSource(s.path) : null;
+        const pa = b ? arr(BOOK_PLAN && BOOK_PLAN.assignments).find((x) => x && x.bookId === b.id) : null;
+        const st = b ? bookStatusText(b) + (pa ? ' · 计划：' + phaseLabel(pa.phaseId) : '') : '';
+        return '<div class="ref-item"><span class="ref-badge">' + esc(refKind(s)) + '</span><div class="ref-main"><div class="ref-name" title="' + esc(s.path || s.url) + '">' + esc(refName(s)) + '</div>' +
+          (s.note ? '<div class="ref-note">' + esc(s.note) + '</div>' : '') + (st ? '<div class="ref-note">' + esc(st) + '</div>' : '') + '</div>' +
+          (isBook ? '<button type="button" class="linkish" data-prep="' + i + '" title="分章抽取、逐章摘要、ground_check、导出">' + (b ? '预处理 / 查看' : '预处理') + '</button>' : '') +
+          '<button type="button" class="ref-del" data-refdel="' + i + '" title="去掉这个参照">去掉</button></div>';
+      }).join('')
+      : '<p class="refs-empty">还没有学习参照。可以加 PDF / EPUB 书籍，或者网页 / 视频链接；不填就是 AI 自己找资料。</p>';
   }
   async function saveRefs(payload) {
     refMsg('');
@@ -786,6 +852,8 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
         return refMsg('没存上，再试一次。');
       }
       TOPIC.sources = arr(j.sources);
+      if ('bookPlan' in j) BOOK_PLAN = j.bookPlan || null;
+      await refreshBooks();
       renderRefList();
     } catch { refMsg('没连上本机服务，稍后再试。'); }
   }
@@ -799,16 +867,16 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       const j = await r.json();
       if (r.ok && arr(j.paths).length) await saveRefs({ add: j.paths.map((p) => ({ path: p })) });
-      else if (!r.ok) refMsg('没能打开文件选择框，可以把 PDF 的完整路径粘贴到链接栏里按回车。');
-    } catch { refMsg('没能打开文件选择框，可以把 PDF 的完整路径粘贴到链接栏里按回车。'); }
-    if (b && document.body.contains(b)) { b.disabled = false; b.textContent = '添加 PDF 书籍…'; }
+      else if (!r.ok) refMsg('没能打开文件选择框，可以把 PDF / EPUB 的完整路径粘贴到链接栏里按回车。');
+    } catch { refMsg('没能打开文件选择框，可以把 PDF / EPUB 的完整路径粘贴到链接栏里按回车。'); }
+    if (b && document.body.contains(b)) { b.disabled = false; b.textContent = '添加 PDF / EPUB 书籍…'; }
   }
   function addUrlForRefs() {
     const inp = $('m-ref-url');
     if (!inp) return;
     let u = inp.value.trim();
     if (!u) return;
-    if (/\.pdf$/i.test(u) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) { inp.value = ''; saveRefs({ add: [{ path: u }] }); return; }
+    if (/\.(pdf|epub)$/i.test(u) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) { inp.value = ''; saveRefs({ add: [{ path: u }] }); return; }
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(u)) u = 'https://' + u;
     let ok = false;
     try { const x = new URL(u); ok = (x.protocol === 'http:' || x.protocol === 'https:') && !/\s/.test(u); } catch { /* 不是网址 */ }
@@ -818,15 +886,25 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   }
   function openRefs() {
     $('modal-title').textContent = '学习参照';
-    $('modal-body').innerHTML = '<p class="where-lead">给这个项目指定资料：PDF 书、网页或视频链接。AI 每次回答都会先看这些；不填就是 AI 自己找。</p>' +
-      '<div class="refs-add-form"><button type="button" class="btn sm" id="m-pick-pdf">添加 PDF 书籍…</button>' +
+    $('modal-body').onclick = null; $('modal-body').onchange = null;
+    $('modal-body').innerHTML = '<p class="where-lead">给这个项目指定资料：PDF / EPUB 书、网页或视频链接。AI 每次回答都会先看这些；不填就是 AI 自己找。「去掉」只是本项目不再引用，不删预处理文件。</p>' +
+      '<div class="refs-add-form"><button type="button" class="btn sm" id="m-pick-pdf">添加 PDF / EPUB 书籍…</button>' +
+      '<button type="button" class="btn sm" id="m-book-plan">按计划分配 / 预处理…</button>' +
       '<input id="m-ref-url" type="text" spellcheck="false" autocomplete="off" placeholder="粘贴网页链接或视频链接，按回车添加"><button type="button" class="btn sm" id="m-add-url">添加链接</button></div>' +
       '<p class="ref-msg" id="ref-msg" hidden></p><div id="ref-list"></div>';
     renderRefList();
+    refreshBooks().then(renderRefList);
     $('m-pick-pdf').addEventListener('click', pickPdfForRefs);
+    $('m-book-plan').addEventListener('click', () => { openBookPlan(); });
     $('m-add-url').addEventListener('click', addUrlForRefs);
     $('m-ref-url').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addUrlForRefs(); } });
     $('ref-list').addEventListener('click', (e) => {
+      const pb = e.target.closest('[data-prep]');
+      if (pb) {
+        const s = arr(TOPIC.sources)[+pb.dataset.prep];
+        if (s && s.path) { closeModal(); openPdfPrep(s.path); }
+        return;
+      }
       const b = e.target.closest('[data-refdel]');
       if (!b) return;
       const s = arr(TOPIC.sources)[+b.dataset.refdel];
@@ -834,6 +912,846 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     });
     openModal();
   }
+  // ---------- 书籍参照预处理（PDF / EPUB）：分章、OCR、摘要、ground_check、导出 ----------
+  let BOOKS = [];
+  let BOOK_TOOLS = {};
+  let BOOK_EXPORT_BASE = '';
+  let BOOK_EXPORT_DIR = '';
+  let BOOK_PLAN = null;
+  let PLAN_UI = { busy: false, msg: '', err: false, editing: null, blockedFromExtract: [] };
+  let CLEAN_UI = { busy: false, msg: '', err: false };
+  let PLAN_PICK = null;
+  try { BOOK_EXPORT_DIR = localStorage.getItem('vl:bookExportDir') || ''; } catch { /* 没有本地存储也行 */ }
+  const bookExportBase = () => (BOOK_EXPORT_DIR || BOOK_EXPORT_BASE || 'F:\\AI study\\书籍导出').replace(/[\\/]+$/, '');
+  let PREP = { source: '', bookId: '', busy: false, msg: '', err: false, detail: null, detailHtml: '', exportTitle: '' };
+  const normPathKey = (p) => String(p || '').replace(/\\/g, '/').toLowerCase();
+  const bookForSource = (p) => BOOKS.find((b) => normPathKey(b.sourcePath) === normPathKey(p)) || null;
+  const findBook = (id) => BOOKS.find((b) => b.id === id) || null;
+  const planPhaseId = (p, i) => (p && p.id) || ('p' + (i + 1));
+  const currentPlanPhase = () => { const list = arr(TOPIC.plan); const i = list.findIndex((p) => p && !p.done && str(p.title)); return i >= 0 ? { ...list[i], id: planPhaseId(list[i], i), _idx: i } : null; };
+  const shortName = (s) => { const t = String(s || ''); return t.length > 30 ? t.slice(0, 30) + '…' : t; };
+  const phaseLabel = (id) => {
+    if (id === 'extra') return '补充阅读';
+    const list = arr(TOPIC.plan); const i = list.findIndex((p, k) => p && planPhaseId(p, k) === id);
+    return i >= 0 ? id + ' ' + shortName(list[i].title || '') : id;
+  };
+  const bookPlanStale = () => {
+    if (!BOOK_PLAN) return false;
+    const known = new Set();
+    for (const a of arr(BOOK_PLAN.assignments)) if (a.sourcePath) known.add(normPathKey(a.sourcePath));
+    for (const x of arr(BOOK_PLAN.blocked)) if (x.sourcePath) known.add(normPathKey(x.sourcePath));
+    return arr(TOPIC.sources).some((s) => s && s.path && /\.(pdf|epub)$/i.test(s.path) && !known.has(normPathKey(s.path)));
+  };
+  $('prepview').addEventListener('close', () => { PREP.detail = null; PREP.detailHtml = ''; });
+  function bookStatusText(b) {
+    if (!b) return '';
+    if (b.kind === 'scanned') return '待 OCR（扫描版）';
+    const n = arr(b.chapters).length;
+    const ok = arr(b.chapters).filter((c) => c.summaryStatus === 'ok').length;
+    const bad = arr(b.chapters).filter((c) => c.summaryStatus === 'failed').length;
+    return '已分章 ' + n + ' 章' + (n ? ' · 摘要 ' + ok + '/' + n : '') + (bad ? ' · 有问题 ' + bad : '') + (b.ocr && b.ocr.done ? ' · 已 OCR' : '');
+  }
+  async function refreshBooks() {
+    try {
+      const r = await fetch('api/books/list', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      BOOKS = arr(j.books);
+      BOOK_TOOLS = j.tools || {};
+      BOOK_EXPORT_BASE = j.exportBase || '';
+      if ('bookPlan' in j) BOOK_PLAN = j.bookPlan || null;
+      if (PREP.source) {
+        const b = bookForSource(PREP.source);
+        PREP.bookId = b ? b.id : '';
+        const refList = $('ref-list');
+        if (refList && !$('modal').open) { /* modal 关着不用重画 */ }
+        if ($('prepview').open) renderPrepView();
+      }
+    } catch { /* 没连上，下一轮再说 */ }
+  }
+  function prepMsg(m, err) {
+    PREP.msg = m || ''; PREP.err = !!err;
+    const el = $('prep-msg');
+    if (el) { el.textContent = PREP.msg; el.className = 'prep-msg' + (err ? ' err' : ''); el.hidden = !PREP.msg; }
+  }
+  async function prepApi(path, body) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let j = null;
+    try { j = await r.json(); } catch { /* 不是 JSON */ }
+    if (!r.ok) throw new Error((j && (j.message || j.error)) || ('HTTP ' + r.status));
+    return j;
+  }
+  function openPdfPrep(sourcePath) {
+    const b = bookForSource(sourcePath);
+    PREP = { source: sourcePath, bookId: b ? b.id : '', busy: false, msg: '', err: false, detail: null, detailHtml: '', exportTitle: '' };
+    const dlg = $('prepview');
+    if (!dlg.open) dlg.showModal();
+    renderPrepView();
+    const back = $('prep-back');
+    if (back) back.focus();
+    refreshBooks();
+  }
+  function closePdfPrep() { const dlg = $('prepview'); if (dlg.open) dlg.close(); PREP.detail = null; }
+  function prepBadge(c) {
+    if (c.summaryStatus === 'ok') return '<span class="prep-badge ok">检查通过</span>';
+    if (c.summaryStatus === 'failed') return '<span class="prep-badge bad">有问题</span>';
+    return '<span class="prep-badge">未生成</span>';
+  }
+  function renderPrepView() {
+    const view = $('prepview');
+    if (!view || !view.open) return;
+    const oldScroll = view.querySelector('.prep-scroll');
+    const scrollTop = oldScroll ? oldScroll.scrollTop : 0;
+    // 重画后把焦点放回原来的控件（对话框里 innerHTML 重建会丢焦点）
+    const ae = document.activeElement;
+    let focusSel = '';
+    if (ae && view.contains(ae)) {
+      if (ae.id) focusSel = '#' + ae.id;
+      else if (ae.dataset && ae.dataset.prepOpen) focusSel = '[data-prep-open="' + ae.dataset.prepOpen + '"]';
+      else if (ae.dataset && ae.dataset.prepView) focusSel = '[data-prep-view="' + ae.dataset.prepView + '"]';
+      else if (ae.dataset && ae.dataset.prepSum) focusSel = '[data-prep-sum="' + ae.dataset.prepSum + '"]';
+    }
+    const b = PREP.bookId ? findBook(PREP.bookId) : bookForSource(PREP.source);
+    if (b) PREP.bookId = b.id;
+    const srcName = String(PREP.source || '').split(/[\\/]/).filter(Boolean).pop() || '书';
+    view.setAttribute('aria-label', b ? ('书籍预处理：' + b.name) : '书籍预处理');
+    const tools = BOOK_TOOLS || {};
+    const exportBase = bookExportBase();
+    let html = '<div class="prep-bar"><button type="button" class="btn" id="prep-back">← 返回</button><h2>' + esc(b ? b.name : srcName) + '</h2><span class="prep-path" title="' + esc(PREP.source) + '">' + esc(PREP.source) + '</span></div><div class="prep-scroll"><div class="prep-body">';
+    if (!b) {
+      html += '<p class="prep-meta">把这本书抽成文字、按章节切开，存到本机书籍库（各项目共用）；之后可以逐章让 AI 写摘要，并用 ground_check 核对摘要里的说法都能在对应章节原文里找到。</p>' +
+        '<div class="prep-actions"><button type="button" class="btn sm" id="prep-extract"' + (PREP.busy ? ' disabled' : '') + '>' + (PREP.busy ? '处理中…' : '提取文本并分章') + '</button></div>';
+    } else {
+      const fmt = String(b.format || '').toUpperCase();
+      const ocrLabel = b.ocr && b.ocr.done ? ' · 已 OCR（' + (b.ocr.engine === 'ocr-pdf' ? '已有 OCR 版' : b.ocr.engine) + '）' : '';
+      html += '<p class="prep-meta">格式 ' + esc(fmt) + ' · ' + esc(b.pages) + ' 页/节 · ' + esc(b.chars) + ' 字 · 分章 ' + arr(b.chapters).length + ' 章 · 分章方式 ' + esc(b.outlineSource) + ocrLabel + '</p>';
+      if (b.sourceMissing) html += '<div class="prep-ocr"><b>原书不在本机。</b> 这个预处理文件夹可能是从别的电脑拷来的，原书路径 <span class="where-path">' + esc(b.sourcePath || '') + '</span> 不在这台电脑。关联本机上的原书后，导出才能带上原书副本、扫描版才能重新 OCR。<div class="prep-actions"><button type="button" class="btn sm" id="prep-relink"' + (PREP.busy ? ' disabled' : '') + '>关联本机原书…</button></div></div>';
+      if (b.kind === 'scanned') {
+        html += '<div class="prep-ocr"><b>这是扫描版 PDF，没有文字层。</b> 三条路：手里已经有 OCR 过的 PDF，用「改用另一份 OCR 版 PDF」；或者在这里先 OCR 再抽取（原文件不会被改）。' +
+          '<div class="prep-actions">' +
+          '<button type="button" class="btn sm" id="prep-ocr-my" title="用 ocrmypdf 生成带文字层的副本再抽取"' + (tools.ocrmypdf && !PREP.busy ? '' : ' disabled') + '>用 ocrmypdf OCR 后抽取</button>' +
+          '<button type="button" class="btn sm" id="prep-ocr-ts" title="用 pdftoppm + tesseract 逐页 OCR"' + (tools.pdftoppm && tools.tesseract && !PREP.busy ? '' : ' disabled') + '>逐页 OCR（pdftoppm + tesseract）</button>' +
+          '<button type="button" class="btn sm" id="prep-ocr-pick"' + (PREP.busy ? ' disabled' : '') + '>改用另一份 OCR 版 PDF…</button></div>' +
+          (tools.ocrmypdf ? '' : '<p class="hint">本机没有 ocrmypdf；可以 pip install ocrmypdf，或者用逐页 OCR（需要 pdftoppm + tesseract，本机' + (tools.pdftoppm && tools.tesseract ? '已具备' : '缺工具') + '）。</p>') +
+          (tools.tesseract && !arr(tools.tesseractLangs).includes('chi_sim') ? '<p class="hint">Tesseract 没装中文语言包 chi_sim，中文扫描件识别效果会差；可把 chi_sim.traineddata 放进 tessdata 目录。</p>' : '') +
+          '</div>';
+      } else {
+        const n = arr(b.chapters).length;
+        const ok = arr(b.chapters).filter((c) => c.summaryStatus === 'ok').length;
+        html += '<div class="prep-actions">' +
+          '<button type="button" class="btn sm" id="prep-reextract"' + (PREP.busy ? ' disabled' : '') + '>重新抽取</button>' +
+          '<button type="button" class="btn sm" id="prep-sum-all"' + (PREP.busy || !n ? ' disabled' : '') + '>' + (ok ? '生成未完成的摘要' : '全部生成摘要') + '</button>' +
+          '<button type="button" class="btn sm" id="prep-check"' + (PREP.busy || !n ? ' disabled' : '') + '>重跑 ground_check</button>' +
+          '<button type="button" class="btn sm" id="prep-open-dir">打开书籍文件夹</button>' +
+          '<label class="prep-export-title">导出分类 <input type="text" id="prep-export-title" maxlength="60" placeholder="项目名" value="' + esc(PREP.exportTitle) + '"></label>' +
+          '<button type="button" class="btn sm" id="prep-export"' + (PREP.busy ? ' disabled' : '') + '>导出到 ' + esc(exportBase) + '</button>' +
+          '<button type="button" class="btn sm" id="prep-pick-export"' + (PREP.busy ? ' disabled' : '') + ' title="导出文件夹可以随便指定放哪">选择导出文件夹…</button>' +
+          (BOOK_EXPORT_DIR ? '<button type="button" class="btn sm" id="prep-reset-export"' + (PREP.busy ? ' disabled' : '') + '>用默认</button>' : '') +
+          (b.exportedTo ? '<button type="button" class="btn sm" id="prep-open-export">打开导出文件夹</button>' : '') +
+          '</div>';
+        html += '<p class="prep-meta">导出文件夹：<span class="where-path" style="display:inline-block">' + esc(exportBase) + '</span>（导出会复制原书文件和章节/摘要到 导出文件夹/分类/书名/）</p>';
+        if (b.exportedTo) html += '<p class="prep-meta">已导出：<span class="where-path" style="display:inline-block">' + esc(b.exportedTo) + '</span></p>';
+        html += '<p class="prep-meta">摘要逐章生成（默认 haiku，可在 settings.json 用 pdfSummaryModel 改），生成后自动跑 ground_check；有问题的会自动带问题重试一次。</p>';
+        html += arr(b.chapters).map((c) => {
+          const open = PREP.detail === c.id;
+          return '<div class="prep-ch" data-ch="' + esc(c.id) + '"><div class="prep-ch-head"><span class="prep-id">' + esc(c.id) + '</span><span class="prep-title">' + esc(c.title) + '</span>' + (c.skippable ? '<span class="prep-badge" title="' + esc(c.skipReason || '预处理判定为可略') + '">可略</span>' : '') + '<span class="prep-pages">页 ' + esc(c.pageStart || '') + '-' + esc(c.pageEnd || '') + '</span>' + prepBadge(c) +
+            '<button type="button" class="btn sm" data-prep-sum="' + esc(c.id) + '"' + (PREP.busy ? ' disabled' : '') + '>' + (c.summaryStatus === 'ok' ? '重新生成' : c.summaryStatus === 'failed' ? '重试' : '生成摘要') + '</button>' +
+            '<button type="button" class="linkish" data-prep-view="' + esc(c.id) + '">' + (open ? '收起' : '查看') + '</button></div>' +
+            (open ? '<div class="prep-detail" id="prep-detail">' + (PREP.detailHtml || '<p class="hint">加载中…</p>') + '</div>' : '') + '</div>';
+        }).join('');
+      }
+    }
+    html += '<p class="prep-msg' + (PREP.err ? ' err' : '') + '" id="prep-msg" role="status"' + (PREP.msg ? '' : ' hidden') + '>' + esc(PREP.msg) + '</p>';
+    html += '</div></div>';
+    view.innerHTML = html;
+    const sc = view.querySelector('.prep-scroll');
+    if (sc) sc.scrollTop = scrollTop;
+    bindPrepView();
+    (() => { if (!focusSel) return; try { const el = view.querySelector(focusSel); if (el && !el.disabled) el.focus({ preventScroll: true }); } catch { /* 忽略 */ } })();
+  }
+  function bindPrepView() {
+    const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+    on('prep-back', closePdfPrep);
+    on('prep-extract', () => { PREP.detail = null; prepExtract(); });
+    on('prep-ocr-my', () => prepOcr('ocrmypdf'));
+    on('prep-ocr-ts', () => prepOcr('tesseract'));
+    on('prep-ocr-pick', prepPickOcrSource);
+    on('prep-reextract', () => { PREP.detail = null; prepExtract(); });
+    on('prep-sum-all', () => prepSummarize(null));
+    on('prep-check', prepCheck);
+    on('prep-export', prepExport);
+    on('prep-open-dir', () => prepOpen('dir'));
+    on('prep-open-export', () => prepOpen('export'));
+    on('prep-pick-export', prepPickExportDir);
+    on('prep-reset-export', prepResetExportDir);
+    on('prep-relink', prepRelink);
+    const et = $('prep-export-title');
+    if (et) et.addEventListener('input', () => { PREP.exportTitle = et.value; });
+    $('prepview').querySelectorAll('[data-prep-sum]').forEach((el) => el.addEventListener('click', () => prepSummarize(el.dataset.prepSum)));
+    $('prepview').querySelectorAll('[data-prep-view]').forEach((el) => el.addEventListener('click', () => openPrepDetail(el.dataset.prepView)));
+  }
+  async function prepExtract() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在提取文本并分章…'; renderPrepView();
+    try {
+      const j = await prepApi('api/books/extract', { path: PREP.source });
+      if (j.book) PREP.bookId = j.book.id;
+      PREP.busy = false;
+      PREP.msg = j.needsOcr ? '这是扫描版 PDF，没有文字层，需要先 OCR。' : '';
+      await refreshBooks();
+      renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepOcr(engine, sourcePath) {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false;
+    PREP.msg = engine === 'ocrmypdf' ? '正在用 ocrmypdf OCR（可能要几分钟）…' : engine === 'tesseract' ? '正在逐页 OCR（pdftoppm + tesseract，可能要几分钟）…' : '正在按这份 OCR 版 PDF 重新抽取…';
+    renderPrepView();
+    try {
+      const body = { bookId: PREP.bookId, engine: engine || '' };
+      if (sourcePath) body.sourcePath = sourcePath;
+      const j = await prepApi('api/books/ocr', body);
+      if (j.book) { PREP.bookId = j.book.id; if (sourcePath) PREP.source = j.book.sourcePath; }
+      PREP.busy = false; PREP.msg = '抽取完成，已分章。';
+      try { const t = await fetch('api/topic', { cache: 'no-store' }).then((x) => x.json()); if (t && t.topic) TOPIC.sources = arr(t.topic.sources); } catch { /* ignore */ }
+      await refreshBooks();
+      renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepPickOcrSource() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !arr(j.paths).length) return;
+      const p = arr(j.paths).find((x) => /\.pdf$/i.test(x));
+      if (!p) return;
+      await prepOcr('', p);
+    } catch (e) { PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepSummarize(chapterId) {
+    if (PREP.busy) return;
+    const b = findBook(PREP.bookId);
+    if (!b) return;
+    const list = chapterId ? [chapterId] : arr(b.chapters).filter((c) => c.summaryStatus !== 'ok').map((c) => c.id);
+    if (!list.length) { PREP.msg = '所有章节摘要都已通过 ground_check。'; PREP.err = false; renderPrepView(); return; }
+    PREP.busy = true; PREP.err = false;
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i];
+      PREP.msg = chapterId ? '正在生成 ' + id + ' 的摘要并 ground_check…' : '正在生成摘要 ' + (i + 1) + '/' + list.length + '：' + id + '…';
+      renderPrepView();
+      try {
+        await prepApi('api/books/summarize', { bookId: PREP.bookId, chapter: id });
+      } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); return; }
+      await refreshBooks();
+      renderPrepView();
+    }
+    PREP.busy = false; PREP.msg = '摘要生成完成。'; renderPrepView();
+  }
+  async function prepCheck() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在重跑 ground_check…'; renderPrepView();
+    try { await prepApi('api/books/check', { bookId: PREP.bookId }); PREP.busy = false; PREP.msg = 'ground_check 跑完了。'; await refreshBooks(); renderPrepView(); }
+    catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepRelink() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !arr(j.paths).length) return;
+      const p = arr(j.paths).find((x) => /\.(pdf|epub)$/i.test(x)) || arr(j.paths)[0];
+      const res = await prepApi('api/books/relink', { bookId: PREP.bookId, path: p });
+      if (res.book) { PREP.source = res.book.sourcePath || PREP.source; PREP.bookId = res.book.id || PREP.bookId; }
+      PREP.msg = '已关联原书：' + ((res.book && res.book.name) || p); PREP.err = false;
+      await refreshBooks(); renderPrepView();
+    } catch (e) { PREP.msg = '关联失败：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function prepPickExportDir() {
+    if (PREP.busy) return;
+    try {
+      const r = await fetch('/api/pick-folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const j = await r.json();
+      if (!r.ok || !j.path) return;
+      BOOK_EXPORT_DIR = j.path;
+      try { localStorage.setItem('vl:bookExportDir', j.path); } catch { /* ignore */ }
+      PREP.msg = '导出文件夹改为：' + j.path; PREP.err = false;
+      renderPrepView();
+    } catch (e) { PREP.msg = '没能打开文件夹选择框：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  function prepResetExportDir() {
+    BOOK_EXPORT_DIR = '';
+    try { localStorage.removeItem('vl:bookExportDir'); } catch { /* ignore */ }
+    PREP.msg = '导出文件夹改回默认：' + bookExportBase(); PREP.err = false;
+    renderPrepView();
+  }
+  async function prepExport() {
+    if (PREP.busy) return;
+    PREP.busy = true; PREP.err = false; PREP.msg = '正在导出（含原书副本）…'; renderPrepView();
+    try {
+      const body = { bookId: PREP.bookId, dir: bookExportBase() };
+      if (String(PREP.exportTitle || '').trim()) body.projectTitle = String(PREP.exportTitle).trim();
+      const j = await prepApi('api/books/export', body);
+      PREP.busy = false; PREP.msg = '已导出（含原书副本）到：' + j.dir; await refreshBooks(); renderPrepView();
+    } catch (e) { PREP.busy = false; PREP.msg = '出错：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  // ---------- 多书按计划分配 / 按阶段按需预处理 / 清理已学完的书 ----------
+  const clonePlan = (bp) => { try { return bp ? structuredClone(bp) : null; } catch { return null; } };
+  const bookExtPath = (p) => /\.(pdf|epub)$/i.test(String(p || ''));
+  function planMsgSet(m, err) {
+    PLAN_UI.msg = m || ''; PLAN_UI.err = !!err;
+    const el = $('plan-msg');
+    if (el) { el.textContent = PLAN_UI.msg; el.hidden = !PLAN_UI.msg; el.style.display = PLAN_UI.msg ? 'block' : 'none'; el.style.color = err ? 'var(--r-contrast)' : 'var(--ink-2)'; }
+  }
+  function cleanMsgSet(m, err) {
+    CLEAN_UI.msg = m || ''; CLEAN_UI.err = !!err;
+    const el = $('clean-msg');
+    if (el) { el.textContent = CLEAN_UI.msg; el.hidden = !CLEAN_UI.msg; el.style.display = CLEAN_UI.msg ? 'block' : 'none'; el.style.color = err ? 'var(--r-contrast)' : 'var(--ink-2)'; }
+  }
+  function planCardsModel() {
+    const ed = (PLAN_UI.editing && typeof PLAN_UI.editing === 'object') ? PLAN_UI.editing : { assignments: [], blocked: [], skipped: [] };
+    const assignments = Array.isArray(ed.assignments) ? ed.assignments : [];
+    const out = [];
+    const seenSrc = new Set();
+    const seenBook = new Set();
+    for (const s of arr(TOPIC.sources)) {
+      if (!s || !s.path || !bookExtPath(s.path)) continue;
+      const k = normPathKey(s.path);
+      if (seenSrc.has(k)) continue;
+      seenSrc.add(k);
+      const b = bookForSource(s.path) || null;
+      if (b) seenBook.add(b.id);
+      out.push({ sourcePath: s.path, b, name: (b && b.name) || refName(s) || s.path, ghost: false });
+    }
+    for (const x of BOOKS) {
+      if (!x || !x.id || seenBook.has(x.id)) continue;
+      if (!assignments.some((a) => a && a.bookId === x.id)) continue;
+      seenBook.add(x.id);
+      out.push({ sourcePath: x.sourcePath || '', b: x, name: x.name || x.id, ghost: false });
+    }
+    for (const a of assignments) {
+      if (!a || !a.bookId || seenBook.has(a.bookId)) continue;
+      seenBook.add(a.bookId);
+      out.push({ sourcePath: a.sourcePath || '', b: null, name: a.sourcePath || a.bookId, ghost: true });
+    }
+    const blockMap = new Map();
+    for (const x of arr(ed.blocked)) if (x && x.sourcePath) blockMap.set(normPathKey(x.sourcePath), x.reason || '');
+    for (const x of arr(PLAN_UI.blockedFromExtract)) if (x && x.sourcePath) blockMap.set(normPathKey(x.sourcePath), x.reason || '');
+    for (const item of out) item.reason = blockMap.get(normPathKey(item.sourcePath)) || '';
+    return out;
+  }
+  function openBookPlan() {
+    PLAN_UI = {
+      busy: false, msg: '', err: false, blockedFromExtract: [], cards: [],
+      editing: clonePlan(BOOK_PLAN) || { generatedAt: '', assignments: [], blocked: [], skipped: [] },
+    };
+    $('modal-title').textContent = '按计划分配与预处理书籍';
+    $('modal-body').replaceChildren();
+    openModal();
+    paintBookPlan();
+  }
+  function paintBookPlan() {
+    const mb = $('modal-body');
+    if (!mb) return;
+    const ed = PLAN_UI.editing;
+    const tools = BOOK_TOOLS || {};
+    const srcBooks = arr(TOPIC.sources).filter((s) => s && s.path && bookExtPath(s.path));
+    let html = '<p class="where-lead">每本书只列一次：书卡片里用「＋ 添加阶段」把这本书分到多个阶段，用「－」移出某个阶段；点「选章节」在弹窗里勾选（别的阶段已经勾过的章节会显示成灰色已勾选）。新添加的 PDF 参照会自动出现在下面。每本书的实质章节要覆盖到阶段里，故事/推荐序等可略过。</p>';
+    html += '<p class="ref-msg" id="plan-msg"' + (PLAN_UI.msg ? '' : ' hidden') + ' style="display:' + (PLAN_UI.msg ? 'block' : 'none') + ';color:' + (PLAN_UI.err ? 'var(--r-contrast)' : 'var(--ink-2)') + '">' + esc(PLAN_UI.msg) + '</p>';
+    if (!tools.pdftotext) html += '<div class="prep-ocr" style="margin:8px 0"><b>本机没找到 pdftotext（Poppler）</b>：PDF 抽章会失败（EPUB 不受影响）。在终端运行 winget install --id oschwartz10612.Poppler -e --accept-package-agreements --accept-source-agreements 后重启 Vibe Learning。</div>';
+    if (!srcBooks.length) {
+      html += '<p class="refs-empty">这个项目还没有 PDF / EPUB 参照，先在「学习参照」里添加书籍。</p>';
+      mb.innerHTML = html; mb.onclick = null; mb.onchange = null; return;
+    }
+    const cards = planCardsModel();
+    PLAN_UI.cards = cards;
+    const phases = arr(TOPIC.plan).filter((p) => p && str(p.title)).map((p, i) => ({ id: planPhaseId(p, i), label: (i + 1) + '. ' + shortName(p.title) + (p.done ? '（已学完）' : '') }));
+    const phaseOpts = phases.concat([{ id: 'extra', label: '补充阅读（当前阶段不主动读）' }]);
+    html += cards.map((card, ci) => {
+      const b = card.b;
+      const avail = !!(b && b.kind !== 'scanned' && arr(b.chapters).length);
+      const delBtn = '<button type="button" class="linkish plan-del" data-plan-delbook="' + ci + '" title="从本项目参照和计划里删掉这本书（不删原 PDF 和已处理文件）">删除这本书</button>';
+      if (!avail) {
+        let state = card.reason || '';
+        let action = '';
+        if (b && b.kind === 'scanned') {
+          state = state || '扫描版，需先 OCR';
+          action = ' <button type="button" class="btn sm" data-plan-prep="' + ci + '">去预处理 / OCR</button>';
+        } else if (b) {
+          state = state || '没有可用章节';
+          action = ' <button type="button" class="btn sm" data-plan-prep="' + ci + '">去预处理</button>';
+        } else if (card.sourcePath && !/找不到原书/.test(state)) {
+          state = state || '还没抽章';
+          action = ' <button type="button" class="btn sm" data-plan-extract="' + ci + '">抽章</button>';
+        } else {
+          state = state || '找不到原书文件';
+        }
+        return '<div class="plan-book"><div class="plan-book-head"><b>' + esc(shortName(card.name)) + '</b><span class="ref-note">未就绪：' + esc(state) + '</span>' + delBtn + '</div>' +
+          (action ? '<div class="ref-note" style="margin-top:6px">' + action.trim() + '</div>' : '') + '</div>';
+      }
+      const chs = arr(b.chapters);
+      const okTotal = chs.filter((c) => c.summaryStatus === 'ok').length;
+      const mine = [];
+      arr(ed.assignments).forEach((a, i) => {
+        if (!a) return;
+        if (a.bookId === b.id || (card.sourcePath && a.sourcePath && normPathKey(a.sourcePath) === normPathKey(card.sourcePath))) mine.push({ a, i });
+      });
+      const usedPhases = new Set(mine.map((x) => x.a.phaseId));
+      const rows = mine.map(({ a, i }) => {
+        const chosen = arr(a.chapters);
+        const chosenInfo = chosen.map((id) => { const c = chs.find((x) => x.id === id); return id + (c && c.summaryStatus === 'ok' ? '✓' : ''); }).join('、');
+        const opts = phaseOpts.map((p) => '<option value="' + esc(p.id) + '"' + (a.phaseId === p.id ? ' selected' : '') + '>' + esc(p.label) + '</option>').join('');
+        return '<div class="plan-phase-row">' +
+          '<select name="plan-phase-' + i + '" aria-label="' + esc(shortName(b.name)) + '的这个阶段" data-plan-phase="' + i + '">' + opts + '</select>' +
+          '<span class="plan-ch-summary">' + (chosen.length ? '已选 ' + chosen.length + ' 章：' + esc(chosenInfo) : '只用目录索引（0 章）') + '</span>' +
+          '<button type="button" class="btn sm" data-plan-pick="' + i + '">选章节…</button>' +
+          '<button type="button" class="plan-icon-btn" data-plan-remove="' + i + '" title="把这个阶段移出这本书" aria-label="移出这个阶段">－</button>' +
+          '</div>' + (a.reason ? '<div class="ref-note" style="margin:0 0 4px 2px">理由：' + esc(a.reason) + '</div>' : '');
+      }).join('');
+      const canAdd = phaseOpts.some((p) => !usedPhases.has(p.id));
+      const addBtn = '<button type="button" class="btn sm" data-plan-addphase="' + ci + '"' + (canAdd ? '' : ' disabled') + '>' + (canAdd ? '＋ 添加阶段' : '所有阶段都已添加') + '</button>';
+      return '<div class="plan-book"><div class="plan-book-head"><b>' + esc(shortName(b.name)) + '</b><span class="ref-note">' + esc(String(b.format || '').toUpperCase()) + ' · ' + chs.length + ' 章 · 摘要 ' + okTotal + '/' + chs.length + (card.sourcePath && b.sourceMissing ? ' · 原书不在本机' : '') + '</span>' + delBtn + '</div>' +
+        (rows || '<p class="ref-note" style="margin:8px 0 0">还没有分配阶段（这本书暂时不参与计划）。</p>') +
+        '<div style="margin-top:8px">' + addBtn + '</div></div>';
+    }).join('');
+    const skipped = arr(ed.skipped);
+    if (skipped.length) {
+      const parts = skipped.map((x) => {
+        const b = findBook(x.bookId) || bookForSource(x.sourcePath);
+        return '《' + shortName((b && b.name) || x.sourcePath || x.bookId) + '》' + arr(x.chapters).join('、') + (x.reason ? '（' + x.reason + '）' : '');
+      });
+      html += '<p class="ref-note">可略过章节（选章节弹窗里标「可略」；需要时可以在弹窗里重新勾上）：' + esc(parts.join('；')) + '</p>';
+    }
+    const cur = currentPlanPhase();
+    html += '<p class="ref-note">' + (cur ? '当前阶段：' + esc(cur.title) + '。只处理分配给它的章节；0 章的书只用目录索引，不生成摘要。' : '阶段小目标已全部完成；可处理全部已分配章节或清理已学完的书。') + '</p>';
+    const hasAssign = arr(ed.assignments).length > 0;
+    const autoId = hasAssign ? 'plan-reallocate' : 'plan-allocate';
+    html += '<div class="plan-actions">' +
+      '<button type="button" class="btn sm" id="plan-save"' + (PLAN_UI.busy ? ' disabled' : '') + '>保存分配</button>' +
+      '<button type="button" class="btn sm" id="plan-run-phase"' + (PLAN_UI.busy ? ' disabled' : '') + '>处理当前阶段</button>' +
+      '<button type="button" class="btn sm" id="plan-run-all"' + (PLAN_UI.busy ? ' disabled' : '') + '>处理全部已分配章节（含补充阅读）</button>' +
+      '<button type="button" class="btn sm" id="' + autoId + '"' + (PLAN_UI.busy ? ' disabled' : '') + '>' + (PLAN_UI.busy ? '处理中…' : hasAssign ? 'AI 重新分配' : 'AI 自动分配（抽章建索引 + 分配）') + '</button>' +
+      '</div>';
+    mb.innerHTML = html;
+    mb.onchange = (e) => {
+      if (!(e.target instanceof Element) || !PLAN_UI.editing) return;
+      const ph = e.target.closest('[data-plan-phase]');
+      if (!ph) return;
+      const i = +ph.dataset.planPhase;
+      const list = arr(PLAN_UI.editing.assignments);
+      const a = list[i];
+      if (!a) return;
+      const dup = list.findIndex((x, j) => j !== i && x && x.bookId === a.bookId && x.phaseId === ph.value);
+      if (dup >= 0) {
+        const t = list[dup];
+        for (const ch of arr(a.chapters)) if (!arr(t.chapters).includes(ch)) t.chapters.push(ch);
+        list.splice(i, 1);
+        PLAN_UI.msg = '同一本书同一阶段已合并。'; PLAN_UI.err = false;
+        paintBookPlan();
+        return;
+      }
+      a.phaseId = ph.value;
+    };
+    mb.onclick = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const pickBtn = e.target.closest('[data-plan-pick]');
+      if (pickBtn) { openChapterPicker(+pickBtn.dataset.planPick); return; }
+      const rmBtn = e.target.closest('[data-plan-remove]');
+      if (rmBtn && PLAN_UI.editing) {
+        PLAN_UI.editing.assignments.splice(+rmBtn.dataset.planRemove, 1);
+        PLAN_UI.msg = '已移出这个阶段（点「保存分配」生效）。'; PLAN_UI.err = false;
+        paintBookPlan(); return;
+      }
+      const addBtn = e.target.closest('[data-plan-addphase]');
+      if (addBtn) { addPhaseToCard(+addBtn.dataset.planAddphase); return; }
+      const delBtn = e.target.closest('[data-plan-delbook]');
+      if (delBtn) { const card = arr(PLAN_UI.cards)[+delBtn.dataset.planDelbook]; if (card) deletePlanBook(card); return; }
+      const extBtn = e.target.closest('[data-plan-extract]');
+      if (extBtn) { const card = arr(PLAN_UI.cards)[+extBtn.dataset.planExtract]; if (card) extractPlanCard(card); return; }
+      const prepBtn = e.target.closest('[data-plan-prep]');
+      if (prepBtn) { const card = arr(PLAN_UI.cards)[+prepBtn.dataset.planPrep]; if (card && card.sourcePath) { closeModal(); openPdfPrep(card.sourcePath); } return; }
+      if (e.target.closest('#plan-allocate, #plan-reallocate')) {
+        if (PLAN_UI.busy) return;
+        const has = arr(PLAN_UI.editing && PLAN_UI.editing.assignments).length > 0;
+        if (has && !confirm('AI 重新分配会把当前所有书、阶段和章节覆盖成 AI 的分配结果，继续吗？')) return;
+        allocateBooks(); return;
+      }
+      if (e.target.closest('#plan-save')) { savePlanOnly(); return; }
+      if (e.target.closest('#plan-run-phase')) { runPlanBooks('phase'); return; }
+      if (e.target.closest('#plan-run-all')) { runPlanBooks('all'); return; }
+    };
+  }
+  function openChapterPicker(idx) {
+    if (!PLAN_UI.editing) return;
+    const a = arr(PLAN_UI.editing.assignments)[idx];
+    const b = a && (findBook(a.bookId) || bookForSource(a.sourcePath));
+    if (!a || !b) return;
+    const other = new Map();
+    arr(PLAN_UI.editing.assignments).forEach((x, j) => {
+      if (j === idx || !x || x.bookId !== b.id) return;
+      for (const id of arr(x.chapters)) if (!other.has(id)) other.set(id, phaseLabel(x.phaseId));
+    });
+    const skipMap = new Map();
+    for (const c of arr(b.chapters)) if (c.skippable) skipMap.set(c.id, c.skipReason || '预处理判定为可略');
+    for (const sk of arr(PLAN_UI.editing.skipped)) if (sk && sk.bookId === b.id) for (const id of arr(sk.chapters)) if (!skipMap.has(id)) skipMap.set(id, sk.reason || '');
+    const selected = new Set(arr(a.chapters));
+    PLAN_PICK = { idx, book: b, other, skipMap, selected };
+    $('pickmodal-title').textContent = '选章节 · 《' + shortName(b.name) + '》 · ' + phaseLabel(a.phaseId);
+    paintChapterPicker();
+    const d = $('pickmodal');
+    if (!d.open) d.showModal();
+  }
+  function paintChapterPicker() {
+    if (!PLAN_PICK) return;
+    const { book: b, other, skipMap, selected } = PLAN_PICK;
+    const chs = arr(b.chapters);
+    let html = '<p class="where-lead">勾选这一阶段要读的章节；0 章＝只用目录索引。别的阶段已经勾过的章节显示为灰色已勾选，不能重复选。</p>';
+    html += '<div class="plan-ch-tools"><button type="button" class="btn sm" id="pick-all">全选</button>' +
+      '<button type="button" class="btn sm" id="pick-core" title="选中所有没有「可略」标注且未被其他阶段选中的章节">选择重点</button>' +
+      '<span class="ref-note" id="pick-count">已选 ' + selected.size + ' 章</span></div>';
+    html += '<div class="plan-pick-chs">' + chs.map((c) => {
+      const isSel = selected.has(c.id);
+      const takenBy = other.has(c.id) && !isSel ? (other.get(c.id) || '其他阶段') : '';
+      const isTaken = !!takenBy;
+      const skip = skipMap.has(c.id);
+      return '<label class="' + (isTaken ? 'plan-ch-taken' : '') + '"><input type="checkbox" name="pick-ch-' + esc(c.id) + '" value="' + esc(c.id) + '"' + ((isSel || isTaken) ? ' checked' : '') + (isTaken ? ' disabled' : '') + '> <span>' + esc(c.id) + ' ' + esc(shortName(c.title)) + (c.summaryStatus === 'ok' ? ' ✓' : '') +
+        (skip ? ' <span class="plan-skip-tag"' + (skipMap.get(c.id) ? ' title="' + esc(skipMap.get(c.id)) + '"' : '') + '>可略</span>' : '') +
+        (isTaken ? ' <span class="plan-taken-tag">已在 ' + esc(takenBy) + '</span>' : '') + '</span></label>';
+    }).join('') + '</div>';
+    html += '<div class="plan-actions"><button type="button" class="btn sm" id="pick-confirm">确定</button><button type="button" class="btn sm" id="pick-cancel">取消</button></div>';
+    const body = $('pickmodal-body');
+    body.innerHTML = html;
+    body.onchange = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const cb = e.target.closest('input[type=checkbox]');
+      if (!cb || cb.disabled || !PLAN_PICK) return;
+      if (cb.checked) PLAN_PICK.selected.add(cb.value); else PLAN_PICK.selected.delete(cb.value);
+      const cnt = $('pick-count'); if (cnt) cnt.textContent = '已选 ' + PLAN_PICK.selected.size + ' 章';
+    };
+    body.onclick = (e) => {
+      if (!(e.target instanceof Element) || !PLAN_PICK) return;
+      const boxes = [...$('pickmodal-body').querySelectorAll('input[type=checkbox]')];
+      const setCount = () => { const cnt = $('pick-count'); if (cnt) cnt.textContent = '已选 ' + PLAN_PICK.selected.size + ' 章'; };
+      if (e.target.closest('#pick-all')) {
+        for (const cb of boxes) {
+          if (cb.disabled) continue;
+          cb.checked = true; PLAN_PICK.selected.add(cb.value);
+        }
+        setCount(); return;
+      }
+      if (e.target.closest('#pick-core')) {
+        for (const cb of boxes) {
+          if (cb.disabled) continue;
+          const keep = !PLAN_PICK.skipMap.has(cb.value);
+          cb.checked = keep;
+          if (keep) PLAN_PICK.selected.add(cb.value); else PLAN_PICK.selected.delete(cb.value);
+        }
+        setCount(); return;
+      }
+      if (e.target.closest('#pick-confirm')) {
+        const okSet = new Set(boxes.filter((cb) => cb.checked && !cb.disabled).map((cb) => cb.value));
+        const a = arr(PLAN_UI.editing && PLAN_UI.editing.assignments)[PLAN_PICK.idx];
+        if (a) a.chapters = arr(PLAN_PICK.book.chapters).map((c) => c.id).filter((id) => okSet.has(id));
+        const nm = shortName(PLAN_PICK.book.name);
+        $('pickmodal').close();
+        PLAN_UI.msg = '已更新《' + nm + '》的本章节选择（点「保存分配」生效）。'; PLAN_UI.err = false;
+        paintBookPlan();
+        return;
+      }
+      if (e.target.closest('#pick-cancel')) { $('pickmodal').close(); }
+    };
+  }
+  function addPhaseToCard(ci) {
+    const card = arr(PLAN_UI.cards)[ci];
+    const b = card && card.b;
+    if (!b || !PLAN_UI.editing) return;
+    const list = arr(PLAN_UI.editing.assignments);
+    const used = new Set(list.filter((a) => a && (a.bookId === b.id || (card.sourcePath && a.sourcePath && normPathKey(a.sourcePath) === normPathKey(card.sourcePath)))).map((a) => a.phaseId));
+    const choices = arr(TOPIC.plan).filter((p) => p && str(p.title)).map((p, i) => planPhaseId(p, i)).concat(['extra']);
+    const next = choices.find((id) => !used.has(id));
+    if (!next) { PLAN_UI.msg = '这本书已经分配到所有阶段了。'; PLAN_UI.err = false; paintBookPlan(); return; }
+    list.push({ bookId: b.id, sourcePath: card.sourcePath || b.sourcePath || '', phaseId: next, chapters: [], reason: '' });
+    PLAN_UI.msg = '已添加阶段「' + phaseLabel(next) + '」，点「选章节…」勾选章节，保存后生效。'; PLAN_UI.err = false;
+    paintBookPlan();
+  }
+  async function extractPlanCard(card) {
+    if (!card || !card.sourcePath || PLAN_UI.busy) return;
+    PLAN_UI.busy = true; PLAN_UI.err = false; PLAN_UI.msg = '正在抽章：《' + shortName(card.name) + '》…'; paintBookPlan();
+    try {
+      const j = await prepApi('api/books/extract', { path: card.sourcePath });
+      await refreshBooks();
+      PLAN_UI.busy = false; PLAN_UI.err = false;
+      PLAN_UI.msg = j && j.needsOcr ? '《' + shortName(card.name) + '》是扫描版，需要先 OCR。' : '已抽章：《' + shortName(card.name) + '》，现在可以添加阶段并选章节了。';
+      paintBookPlan();
+    } catch (e) {
+      const raw = String(e.message || e);
+      const reason = ({ missing_file: '找不到原书文件', not_pdf: '这个文件不是 PDF', unsupported: '只支持 PDF / EPUB', no_tool: '本机缺少 pdftotext（Poppler）' })[raw] || raw;
+      PLAN_UI.blockedFromExtract.push({ sourcePath: card.sourcePath, name: card.name, reason });
+      PLAN_UI.busy = false; PLAN_UI.err = true; PLAN_UI.msg = '抽章失败：' + reason; paintBookPlan();
+    }
+  }
+  async function deletePlanBook(card) {
+    if (!card || PLAN_UI.busy) return;
+    const nm = shortName(card.name);
+    if (!confirm('删除《' + nm + '》？\n会从本项目的「学习参照」和计划分配里去掉这本书，卡片和书名一起消失；不删除原 PDF，也不删除已处理的书籍库文件和导出副本（以后重新添加同一 PDF 可继续用）。')) return;
+    PLAN_UI.busy = true; PLAN_UI.err = false; PLAN_UI.msg = '正在删除《' + nm + '》…'; paintBookPlan();
+    try {
+      if (PLAN_UI.editing) await persistPlan();
+      if (card.b) {
+        const j = await prepApi('api/books/cleanup', { bookId: card.b.id, mode: 'unlink' });
+        TOPIC.sources = arr(j.sources);
+        BOOK_PLAN = j.bookPlan || null;
+      } else if (card.sourcePath) {
+        const j = await prepApi('api/sources', { remove: [{ path: card.sourcePath }] });
+        TOPIC.sources = arr(j.sources);
+        if ('bookPlan' in j) BOOK_PLAN = j.bookPlan || null;
+      }
+      PLAN_UI.editing = clonePlan(BOOK_PLAN) || { generatedAt: '', assignments: [], blocked: [], skipped: [] };
+      PLAN_UI.msg = '已删除《' + nm + '》：已从本项目参照和计划中去掉（原 PDF、书籍库和导出文件保留）。'; PLAN_UI.err = false;
+      await refreshBooks();
+      renderGoalBar();
+    } catch (e) { PLAN_UI.err = true; PLAN_UI.msg = '删除失败：' + (e.message || e); PLAN_UI.busy = false; paintBookPlan(); return; }
+    PLAN_UI.busy = false; paintBookPlan();
+  }
+  async function allocateBooks() {
+    if (PLAN_UI.busy) return;
+    PLAN_UI.busy = true; PLAN_UI.err = false; PLAN_UI.msg = ''; PLAN_UI.blockedFromExtract = [];
+    paintBookPlan();
+    const srcBooks = arr(TOPIC.sources).filter((s) => s && s.path && bookExtPath(s.path));
+    for (let i = 0; i < srcBooks.length; i++) {
+      const s = srcBooks[i];
+      const existing = bookForSource(s.path);
+      if (existing && existing.kind !== 'scanned' && arr(existing.chapters).length) continue;
+      if (existing && existing.kind === 'scanned') {
+        PLAN_UI.blockedFromExtract.push({ sourcePath: s.path, name: refName(s), bookId: existing.id, reason: '扫描版，需先 OCR' });
+        continue;
+      }
+      planMsgSet('正在抽章建索引 ' + (i + 1) + '/' + srcBooks.length + '：《' + shortName(refName(s)) + '》…', false);
+      try {
+        const j = await prepApi('api/books/extract', { path: s.path });
+        if (j && j.needsOcr) PLAN_UI.blockedFromExtract.push({ sourcePath: s.path, name: refName(s), reason: '扫描版，需先 OCR' });
+        await refreshBooks();
+      } catch (e) {
+        const raw = String(e.message || e);
+        const reason = ({ missing_file: '找不到原书文件', not_pdf: '这个文件不是 PDF', unsupported: '只支持 PDF / EPUB', no_tool: '本机缺少 pdftotext（Poppler）', not_in_sources: '参照已变更，请重新添加' })[raw] || raw;
+        PLAN_UI.blockedFromExtract.push({ sourcePath: s.path, name: refName(s), reason });
+        await refreshBooks();
+      }
+    }
+    planMsgSet('正在让 AI 按阶段分配书籍与章节…', false);
+    try {
+      const j = await prepApi('api/books/plan', {});
+      if (Array.isArray(j.plan)) TOPIC.plan = arr(j.plan);
+      if (Array.isArray(j.books)) BOOKS = arr(j.books);
+      BOOK_PLAN = j.bookPlan || null;
+      PLAN_UI.editing = clonePlan(BOOK_PLAN);
+      if (PLAN_UI.editing) {
+        const map = new Map();
+        for (const x of arr(PLAN_UI.editing.blocked)) if (x.sourcePath) map.set(normPathKey(x.sourcePath), x);
+        for (const x of arr(PLAN_UI.blockedFromExtract)) if (x.sourcePath) map.set(normPathKey(x.sourcePath), x);
+        PLAN_UI.editing.blocked = [...map.values()];
+      }
+      await refreshBooks();
+      renderGoalBar();
+      const n = arr(PLAN_UI.editing && PLAN_UI.editing.assignments).length;
+      const nb = arr(PLAN_UI.editing && PLAN_UI.editing.blocked).length;
+      PLAN_UI.msg = '分配完成：已分配 ' + n + ' 本' + (nb ? '，' + nb + ' 本待处理' : '') + '。可以调整阶段/章节后点「保存分配」或直接处理。';
+      PLAN_UI.busy = false; PLAN_UI.err = false;
+      paintBookPlan();
+    } catch (e) {
+      PLAN_UI.busy = false; PLAN_UI.err = true;
+      PLAN_UI.msg = '分配失败：' + (e.message || e);
+      paintBookPlan();
+    }
+  }
+  async function persistPlan() {
+    if (!PLAN_UI.editing) return {};
+    const j = await prepApi('api/books/plan/save', { assignments: PLAN_UI.editing.assignments });
+    if (j && j.bookPlan) {
+      BOOK_PLAN = j.bookPlan;
+      PLAN_UI.editing = clonePlan(BOOK_PLAN);
+    }
+    if (j && Array.isArray(j.plan)) { TOPIC.plan = arr(j.plan); renderGoalBar(); }
+    return j || {};
+  }
+  async function savePlanOnly() {
+    if (PLAN_UI.busy || !PLAN_UI.editing) return;
+    PLAN_UI.busy = true; PLAN_UI.err = false; PLAN_UI.msg = '正在保存分配…'; paintBookPlan();
+    try {
+      const res = await persistPlan();
+      const re = arr(res.reopened);
+      PLAN_UI.msg = '分配已保存。' + (re.length ? ' 阶段 ' + re.join('、') + ' 新加了章节，已重新打开为当前阶段。' : '');
+    }
+    catch (e) { PLAN_UI.err = true; PLAN_UI.msg = '保存失败：' + (e.message || e); }
+    PLAN_UI.busy = false; paintBookPlan();
+  }
+  async function runPlanBooks(scope) {
+    if (PLAN_UI.busy || !PLAN_UI.editing) return;
+    PLAN_UI.busy = true; PLAN_UI.err = false;
+    PLAN_UI.msg = '正在保存分配并准备预处理…';
+    paintBookPlan();
+    let saveRes = {};
+    try { saveRes = await persistPlan(); }
+    catch (e) { PLAN_UI.busy = false; PLAN_UI.err = true; PLAN_UI.msg = '保存分配失败：' + (e.message || e); paintBookPlan(); return; }
+    const reopenedMsg = arr(saveRes.reopened).length ? '（阶段 ' + arr(saveRes.reopened).join('、') + ' 新加章节已重新打开）' : '';
+    const ed = PLAN_UI.editing;
+    let assignments;
+    let phaseName = '';
+    if (scope === 'phase') {
+      const cur = currentPlanPhase();
+      if (!cur) { PLAN_UI.busy = false; PLAN_UI.msg = '所有阶段已经完成，可以点「处理全部计划阶段」或清理已学完的书。'; paintBookPlan(); return; }
+      phaseName = '阶段「' + cur.title + '」';
+      assignments = arr(ed.assignments).filter((a) => a.phaseId === cur.id);
+    } else {
+      assignments = arr(ed.assignments);
+    }
+    if (!assignments.length) { PLAN_UI.busy = false; PLAN_UI.msg = (phaseName || '所选阶段') + '没有分配任何书。'; paintBookPlan(); return; }
+    const tasks = [];
+    const notes = [];
+    for (const a of assignments) {
+      const b = findBook(a.bookId) || bookForSource(a.sourcePath);
+      if (!b) { notes.push('找不到书籍记录：' + shortName(a.sourcePath || a.bookId)); continue; }
+      if (b.kind === 'scanned') { notes.push('《' + shortName(b.name) + '》是扫描版，需先 OCR'); continue; }
+      const chs = arr(a.chapters);
+      if (!chs.length) { notes.push('《' + shortName(b.name) + '》只用目录索引，不需要摘要'); continue; }
+      for (const id of chs) {
+        const c = arr(b.chapters).find((x) => x.id === id);
+        if (!c || c.summaryStatus === 'ok') continue;
+        tasks.push({ b, c });
+      }
+    }
+    if (!tasks.length) {
+      PLAN_UI.busy = false; PLAN_UI.err = false;
+      PLAN_UI.msg = (phaseName || '所选阶段') + '没有需要生成摘要的章节。' + (notes.length ? ' ' + notes.slice(0, 3).join('；') : '');
+      paintBookPlan(); return;
+    }
+    let doneN = 0; const errs = [];
+    for (let i = 0; i < tasks.length; i++) {
+      const { b, c } = tasks[i];
+      planMsgSet('正在生成摘要 ' + (i + 1) + '/' + tasks.length + '：《' + shortName(b.name) + '》' + c.id + ' ' + shortName(c.title || '') + '…', false);
+      try { await prepApi('api/books/summarize', { bookId: b.id, chapter: c.id }); doneN++; }
+      catch (e) { errs.push('《' + shortName(b.name) + '》' + c.id + '：' + (e.message || e)); }
+    }
+    await refreshBooks();
+    PLAN_UI.busy = false; PLAN_UI.err = errs.length > 0;
+    PLAN_UI.msg = '处理完成：新生成 ' + doneN + ' 章摘要' + (errs.length ? '；' + errs.length + ' 章失败（' + errs.slice(0, 2).join('；') + '）' : '') + (notes.length ? '；' + notes.slice(0, 2).join('；') : '') + reopenedMsg;
+    paintBookPlan();
+  }
+  async function unlinkPlanBook(a) {
+    if (!a || PLAN_UI.busy) return;
+    const b = findBook(a.bookId);
+    const nm = shortName((b && b.name) || a.sourcePath || a.bookId);
+    if (!confirm('从本项目去掉《' + nm + '》？\n只是不再引用，不删除已处理的文件和导出副本，以后重新添加同一本书可继续用。')) return;
+    PLAN_UI.busy = true; PLAN_UI.msg = '正在去掉…'; PLAN_UI.err = false; paintBookPlan();
+    try {
+      const j = await prepApi('api/books/cleanup', { bookId: a.bookId, mode: 'unlink' });
+      TOPIC.sources = arr(j.sources);
+      BOOK_PLAN = j.bookPlan || null;
+      PLAN_UI.editing = clonePlan(BOOK_PLAN);
+      PLAN_UI.msg = '已从本项目去掉《' + nm + '》。';
+      await refreshBooks();
+    } catch (e) { PLAN_UI.busy = false; PLAN_UI.err = true; PLAN_UI.msg = '去掉失败：' + (e.message || e); paintBookPlan(); return; }
+    PLAN_UI.busy = false; paintBookPlan();
+  }
+  function cleanupItems() {
+    if (!BOOK_PLAN) return [];
+    const plan = arr(TOPIC.plan);
+    const done = new Map(plan.map((p, i) => [planPhaseId(p, i), !!(p && p.done)]));
+    const byBook = new Map();
+    for (const a of arr(BOOK_PLAN.assignments)) {
+      if (!a || !a.bookId) continue;
+      if (!byBook.has(a.bookId)) byBook.set(a.bookId, []);
+      byBook.get(a.bookId).push(a);
+    }
+    const out = [];
+    for (const [bookId, list] of byBook) {
+      const planAs = list.filter((a) => a.phaseId !== 'extra');
+      if (!planAs.length || !planAs.every((a) => done.get(a.phaseId))) continue;
+      // 这本书如果还有「补充阅读」里的已分配章节且还没处理完，仍可清理（提示里会列阶段）
+      const b = findBook(bookId) || bookForSource(list[0].sourcePath);
+      out.push({ a: { ...list[0], bookId }, b, name: (b && b.name) || list[0].sourcePath || bookId, phase: [...new Set(list.map((a) => phaseLabel(a.phaseId)))].join('、') });
+    }
+    return out;
+  }
+  function openCleanup() {
+    CLEAN_UI = { busy: false, msg: '', err: false };
+    $('modal-title').textContent = '清理已学完的书';
+    $('modal-body').replaceChildren();
+    openModal();
+    paintCleanup();
+  }
+  function paintCleanup() {
+    const mb = $('modal-body');
+    if (!mb) return;
+    const items = cleanupItems();
+    let html = '<p class="where-lead">这些书所在的阶段已经打勾完成。清理只涉及本项目引用和已处理的文件，<b>原 PDF / EPUB 永远不会被改动</b>；移走的预处理文件放到资料目录下的 <code>_已删除书籍\\</code>，可以恢复。</p>';
+    html += '<p class="ref-msg" id="clean-msg"' + (CLEAN_UI.msg ? '' : ' hidden') + ' style="display:' + (CLEAN_UI.msg ? 'block' : 'none') + ';color:' + (CLEAN_UI.err ? 'var(--r-contrast)' : 'var(--ink-2)') + '">' + esc(CLEAN_UI.msg) + '</p>';
+    if (!items.length) html += '<p class="refs-empty">没有已学完阶段的书可清理。先把某个阶段打勾完成，或到「学习参照」里单个去掉。</p>';
+    else html += items.map((x) => '<label class="ref-item" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-clean-book value="' + esc(x.a.bookId) + '" checked><span class="ref-main"><span class="ref-name">《' + esc(shortName(x.name)) + '》</span><span class="ref-note">' + esc(x.phase) + '</span></span></label>').join('');
+    html += '<div class="plan-actions">' +
+      '<button type="button" class="btn sm" id="clean-unlink"' + (CLEAN_UI.busy || !items.length ? ' disabled' : '') + '>' + (CLEAN_UI.busy ? '处理中…' : '只不再引用（保留文件）') + '</button>' +
+      '<button type="button" class="btn sm" id="clean-archive"' + (CLEAN_UI.busy || !items.length ? ' disabled' : '') + '>不再引用并移走预处理文件</button>' +
+      '</div>';
+    mb.innerHTML = html;
+    mb.onchange = null;
+    mb.onclick = (e) => {
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest('#clean-unlink')) cleanupSelected('unlink');
+      else if (e.target.closest('#clean-archive')) cleanupSelected('archive');
+    };
+  }
+  async function cleanupSelected(mode) {
+    if (CLEAN_UI.busy) return;
+    const ids = [...document.querySelectorAll('#modal-body [data-clean-book]:checked')].map((el) => el.value);
+    if (!ids.length) { cleanMsgSet('先勾选要清理的书。', false); return; }
+    if (mode === 'archive' && !confirm('把选中的 ' + ids.length + ' 本书的预处理文件和导出副本移到 _已删除书籍（可以恢复，原 PDF 不动）？')) return;
+    CLEAN_UI.busy = true; CLEAN_UI.err = false;
+    CLEAN_UI.msg = mode === 'archive' ? '正在移走预处理文件…' : '正在取消引用…';
+    paintCleanup();
+    let okN = 0; const errs = [];
+    for (const bookId of ids) {
+      try {
+        const j = await prepApi('api/books/cleanup', { bookId, mode });
+        TOPIC.sources = arr(j.sources);
+        BOOK_PLAN = j.bookPlan || null;
+        okN++;
+      } catch (e) {
+        const b = findBook(bookId);
+        errs.push('《' + shortName((b && b.name) || bookId) + '》' + (e.message || e));
+      }
+    }
+    await refreshBooks();
+    renderGoalBar();
+    CLEAN_UI.busy = false; CLEAN_UI.err = errs.length > 0;
+    CLEAN_UI.msg = (mode === 'archive' ? '已移走 ' : '已取消引用 ') + okN + ' 本' + (errs.length ? '；失败 ' + errs.length + ' 本：' + errs.join('；') : '') + '。';
+    paintCleanup();
+  }
+
+  async function prepOpen(which) {
+    if (!PREP.bookId) return;
+    try {
+      const j = await prepApi('api/books/open', { bookId: PREP.bookId, which });
+      PREP.msg = '已打开文件夹：' + (j.path || ''); PREP.err = false;
+      renderPrepView();
+    } catch (e) { PREP.msg = '打不开：' + (e.message || e); PREP.err = true; renderPrepView(); }
+  }
+  async function openPrepDetail(chapterId) {
+    if (PREP.detail === chapterId) { PREP.detail = null; PREP.detailHtml = ''; renderPrepView(); return; }
+    PREP.detail = chapterId; PREP.detailHtml = '<p class="hint">加载中…</p>'; renderPrepView();
+    const b = findBook(PREP.bookId);
+    const c = b && arr(b.chapters).find((x) => x.id === chapterId);
+    if (!b || !c) return;
+    let html = '';
+    try {
+      const r = await fetch('api/books/file?book=' + encodeURIComponent(b.id) + '&path=' + encodeURIComponent(c.summaryFile), { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); html += '<div class="md">' + md(String(j.text || '')) + '</div>'; }
+      else html += '<p class="hint">摘要还没生成。</p>';
+    } catch { html += '<p class="hint">读不到摘要文件。</p>'; }
+    if (arr(c.findings).length) html += '<div class="prep-findings">' + arr(c.findings).map((f) => '· ' + esc(f.message || JSON.stringify(f))).join('\n') + '</div>';
+    PREP.detailHtml = html;
+    if (PREP.detail === chapterId) renderPrepView();
+  }
+
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const now = () => new Date().toISOString();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1323,10 +2241,86 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     const t = [TOPIC.title, TOPIC.scope, TOPIC.brief, arr(TOPIC.starters).join(' '), arr(TOPIC.sources).map((s) => (s.path || s.url || '') + ' ' + (s.note || '')).join(' '), extra || ''].join(' ');
     return CODE_RE.test(t);
   }
+  function bookPlanBrief() {
+    const bp = BOOK_PLAN;
+    if (!bp || !arr(bp.assignments).length) return '';
+    const plan = arr(TOPIC.plan).filter((p) => p && str(p.title));
+    const cur = currentPlanPhase();
+    const srcKeys = new Set(arr(TOPIC.sources).map((x) => (x && x.path ? normPathKey(x.path) : '')).filter(Boolean));
+    const byPhase = new Map();
+    for (const a of arr(bp.assignments)) {
+      if (!a || !a.bookId) continue;
+      const b = findBook(a.bookId) || bookForSource(a.sourcePath);
+      if (!b || !srcKeys.has(normPathKey(b.sourcePath))) continue;
+      const chs = arr(a.chapters).map((id) => { const c = arr(b.chapters).find((x) => x.id === id); return c ? id + ' ' + c.title + (c.skippable ? '（可略）' : '') : id; });
+      let line = '《' + b.name + '》' + (chs.length ? '，章节：' + chs.join('；') : '，只用目录索引（不摘要）');
+      if (a.reason) line += '（' + a.reason + '）';
+      if (!byPhase.has(a.phaseId)) byPhase.set(a.phaseId, []);
+      byPhase.get(a.phaseId).push(line);
+    }
+    const lines = [];
+    for (let i = 0; i < plan.length; i++) {
+      const p = plan[i]; const pid = planPhaseId(p, i); const items = byPhase.get(pid);
+      if (!items || !items.length) continue;
+      const isCur = cur && cur.id === pid;
+      lines.push(p.done
+        ? '- 阶段「' + p.title + '」（已学完，不必再读）：' + items.join('；')
+        : '- 阶段「' + p.title + '」' + (isCur ? '（当前阶段）' : '') + '：' + items.join('；'));
+    }
+    const extra = byPhase.get('extra');
+    if (extra && extra.length) lines.push('- 补充阅读（当前阶段不主动读）：' + extra.join('；'));
+    const assignedMap = new Map();
+    for (const a of arr(bp.assignments)) {
+      if (!assignedMap.has(a.bookId)) assignedMap.set(a.bookId, new Set());
+      for (const ch of arr(a.chapters)) assignedMap.get(a.bookId).add(ch);
+    }
+    const skByBook = new Map(); // bookId -> { b, ids:Set }
+    const putSkip = (b, ids) => {
+      if (!b || !ids.length) return;
+      if (!skByBook.has(b.id)) skByBook.set(b.id, { b, ids: new Set() });
+      for (const id of ids) skByBook.get(b.id).ids.add(id);
+    };
+    for (const x of arr(bp.skipped)) {
+      const b = findBook(x.bookId) || bookForSource(x.sourcePath);
+      if (!b || !srcKeys.has(normPathKey(b.sourcePath))) continue;
+      const aset = assignedMap.get(b.id) || new Set();
+      putSkip(b, arr(x.chapters).filter((id) => !aset.has(id)));
+    }
+    // 预处理阶段标了可略的章节（旧 bookPlan 没写进 skipped 也提示）
+    for (const x of BOOKS) {
+      if (!srcKeys.has(normPathKey(x.sourcePath)) || x.kind === 'scanned') continue;
+      if (!arr(bp.assignments).some((a) => a.bookId === x.id)) continue;
+      const aset = assignedMap.get(x.id) || new Set();
+      putSkip(x, arr(x.chapters).filter((c) => c.skippable && !aset.has(c.id)).map((c) => c.id));
+    }
+    const skLines = [...skByBook.values()].filter((x) => x.ids.size).map((x) => '《' + x.b.name + '》' + [...x.ids].join('、'));
+    if (skLines.length) lines.push('- 已略过（不必主动读）：' + skLines.join('；'));
+    for (const x of arr(bp.blocked)) {
+      if (x.sourcePath && srcKeys.has(normPathKey(x.sourcePath))) lines.push('- 待处理：' + (x.name || x.sourcePath) + '（' + (x.reason || '未预处理') + '）');
+    }
+    if (!lines.length) return '';
+    return '【书籍分配计划】' + (cur ? '当前阶段：' + cur.title + (cur.check ? '（怎么算做到：' + cur.check + '）' : '') : '') + '\n' + lines.join('\n') +
+      '\n回答当前阶段的问题时：优先读当前阶段分配章节的摘要（summaries/）或对应章节原文（chapters/<章>.md）；问别的书再按目录索引/分配去查；已学完、补充阅读或待处理的书不要主动整本翻 PDF。';
+  }
   function buildPrompt(question, t, card, near, attach) {
     // 课程里预先放好的笔记不算「最近的问答」，它们在上面单独给
     const recent = pageQAs(t).filter((q) => !isLesson(q)).slice(-5).map(qaGist).join('\n\n') || '（这一页还没有问答）';
-    const sources = arr(TOPIC.sources).map((s) => '- ' + (s.path || s.url) + (s.note ? '：' + s.note : '')).join('\n') || '（没有指定）';
+    const bookBySrc = new Map(BOOKS.map((b) => [normPathKey(b.sourcePath), b]));
+    const bookDir = (x) => String(x.dir || ('books/' + x.id)).replace(/[\\/]+$/, '');
+    const sources = arr(TOPIC.sources).map((s) => {
+      let line = '- ' + (s.path || s.url) + (s.note ? '：' + s.note : '');
+      if (s.path) {
+        const b = bookBySrc.get(normPathKey(s.path));
+        if (b && b.kind !== 'scanned') line += '（已分章预处理：' + bookDir(b) + '/目录索引.md）';
+      }
+      return line;
+    }).join('\n') || '（没有指定）';
+    const srcKeySet = new Set(arr(TOPIC.sources).map((s) => (s.path ? normPathKey(s.path) : '')).filter(Boolean));
+    const bookText = BOOKS.filter((b) => b.kind !== 'scanned' && arr(b.chapters).length && srcKeySet.has(normPathKey(b.sourcePath))).map((b) => {
+      const ok = arr(b.chapters).filter((c) => c.summaryStatus === 'ok').length;
+      const d = bookDir(b);
+      return '- 《' + b.name + '》（' + String(b.format || '').toUpperCase() + '，' + arr(b.chapters).length + ' 章，摘要 ' + ok + '/' + arr(b.chapters).length + '）：目录索引 ' + d + '/目录索引.md；章节摘要 ' + d + '/summaries/；章节原文 ' + d + '/chapters/';
+    }).join('\n');
     const chain = chainTo(t);
     const retell = !!retellOf(t);
     // 复述页里的备注：说一句它在哪一页复述里
@@ -1338,6 +2332,8 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       '主题：' + TOPIC.title + (TOPIC.scope ? '。他想弄懂：' + TOPIC.scope : ''),
       '资料在哪（只有 files/ 可以写）：\n' + sources,
       TOPIC.brief ? '【底稿：整理好的背景】\n' + TOPIC.brief : '',
+      bookPlanBrief(),
+      bookText ? '【已分章预处理的书】回答书里的内容时：先看章节摘要（summaries/）和目录索引（目录索引.md）；摘要不够再 Read 对应的 chapters/<章>.md，不要整本重读原书文件；说到书里的内容时注明第几章。\n' + bookText : '',
       '【回答格式】\n' + SPEC,
       looksCode(question) ? '【这个项目 / 这个问题涉及代码、编程】照回答格式里「代码类内容」那一节：除了图上讲清，每次回答都必须给出完整、能照着写的代码式子（完整的语句 / 函数，不许用省略号省掉关键步骤）。' : '',
       (!retell && SOCRATIC) ? socraticBrief() : '',
@@ -2031,29 +3027,74 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
     el.classList.remove('empty');
     el.textContent = goal;
     if (!plan.length) { pr.textContent = '阶段小目标：还没有'; return; }
-    const done = plan.filter((s) => s.done).length;
-    const cur = plan.find((s) => !s.done);
-    pr.textContent = done + '/' + plan.length + (cur ? ' · 下一步：' + cur.title : ' · 全部完成');
+    const curIdx = plan.findIndex((s) => !s.done);
+    const cur = curIdx >= 0 ? plan[curIdx] : null;
+    if (cur) {
+      pr.textContent = '阶段 ' + (curIdx + 1) + '/' + plan.length + '：' + cur.title;
+      pr.title = '当前阶段 ' + (curIdx + 1) + '/' + plan.length + '：' + cur.title + '（已完成 ' + plan.filter((s) => s.done).length + ' 个）';
+    } else {
+      pr.textContent = '阶段 ' + plan.length + '/' + plan.length + ' · 全部完成';
+      pr.title = '全部阶段已完成';
+    }
   }
   function goalMsg(m) { const el = $('g-msg'); if (el) { el.textContent = m || ''; el.hidden = !m; } }
   function goalModalHTML() {
     const plan = arr(TOPIC.plan).filter((s) => s && str(s.title));
     const done = plan.filter((s) => s.done).length;
+    const cur = currentPlanPhase();
+    const bp = BOOK_PLAN;
+    const chOf = (c) => shortName(typeof c === 'string' ? c : (c && c.title) || '');
+    const phaseLine = (pid, i) => {
+      if (!bp) return '';
+      const items = arr(bp.assignments).filter((a) => a && a.phaseId === pid).map((a) => {
+        const b = findBook(a.bookId);
+        const nm = shortName((b && b.name) || a.sourcePath || a.bookId);
+        const ids = arr(a.chapters);
+        return '《' + nm + '》' + (ids.length ? ' ' + ids.join('、') : '（只用目录索引）');
+      });
+      return items.length ? '<div class="ref-note">📚 ' + esc(items.join('；')) + '</div>' : '';
+    };
     const list = plan.length
-      ? plan.map((s, i) => '<div class="g-step' + (s.done ? ' done' : '') + '"><button type="button" class="g-check" data-toggle="' + esc(s.id || ('p' + (i + 1))) + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" title="' + (s.done ? '点一下标回没完成' : '做到了就点一下打勾') + '">' + (s.done ? '✓' : '') + '</button><div class="g-step-main"><div class="g-title">' + (i + 1) + '. ' + esc(s.title) + '</div>' + (str(s.check) ? '<div class="g-check-desc">怎么算做到：' + esc(s.check) + '</div>' : '') + '</div></div>').join('')
+      ? plan.map((s, i) => {
+        const pid = planPhaseId(s, i);
+        const isCur = cur && cur.id === pid;
+        return '<div class="g-step' + (s.done ? ' done' : '') + '"><button type="button" class="g-check" data-toggle="' + esc(pid) + '" aria-pressed="' + (s.done ? 'true' : 'false') + '" title="' + (s.done ? '点一下标回没完成' : '做到了就点一下打勾') + '">' + (s.done ? '✓' : '') + '</button><div class="g-step-main"><div class="g-title">' + (i + 1) + '. ' + esc(s.title) +
+          (s.done ? '<span class="g-step-cur" style="color:var(--ink-3);font-weight:500"> · 已学完</span>' : isCur ? '<span class="g-step-cur"> · 当前阶段</span>' : '') + '</div>' +
+          (str(s.check) ? '<div class="g-check-desc">怎么算做到：' + esc(s.check) + '</div>' : '') +
+          phaseLine(pid) + '</div></div>';
+      }).join('')
       : '<p class="refs-empty">' + (str(TOPIC.goal) ? '还没有阶段小目标，点上面的「重新规划」试一次。' : '先在上面写一句学习目标并保存，AI 会自动把它拆成 4–6 个阶段小目标。') + '</p>';
+    let extra = '';
+    if (bp) {
+      const ex = arr(bp.assignments).filter((a) => a && a.phaseId === 'extra');
+      if (ex.length) extra += '<div class="ref-note">📚 补充阅读：' + esc(ex.map((a) => { const b = findBook(a.bookId); return '《' + shortName((b && b.name) || a.bookId) + '》'; }).join('；')) + '</div>';
+      const bl = arr(bp.blocked);
+      if (bl.length) extra += '<div class="ref-note">⚠ 待处理：' + esc(bl.map((x) => (x.name || x.sourcePath) + '（' + (x.reason || '未预处理') + '）').join('；')) + '</div>';
+    }
+    const stale = bookPlanStale();
+    const hasDoneBooks = !!bp && plan.some((s, i) => s.done && arr(bp.assignments).some((a) => a && a.phaseId === planPhaseId(s, i)));
+    const bookButtons = arr(TOPIC.sources).some((s) => s && s.path && /\.(pdf|epub)$/i.test(s.path))
+      ? '<div class="goal-edit-btns" style="margin-top:12px;flex-wrap:wrap"><button type="button" class="btn sm" id="g-bookplan">按计划分配 / 预处理书籍…</button>' +
+        (hasDoneBooks ? '<button type="button" class="btn sm" id="g-cleanup">清理已学完的书…</button>' : '') + '</div>' : '';
     return '<p class="where-lead">学习目标会一直显示在页面最上面（置顶）。定好目标后，AI 会把它拆成由浅入深的阶段小目标，做到了就在下面打勾。</p>' +
       '<div class="goal-edit"><textarea id="g-goal" rows="2" maxlength="500" placeholder="学完想达到什么程度？比如「能独立解出这类题」「能看懂论文里的推导」">' + esc(TOPIC.goal || '') + '</textarea>' +
       '<div class="goal-edit-btns"><button type="button" class="btn sm" id="g-save">保存目标并规划</button>' + (plan.length ? '<button type="button" class="btn sm" id="g-replan">重新规划</button>' : '') + '</div></div>' +
       '<p class="ref-msg" id="g-msg" hidden></p>' +
       '<div class="g-plan-h">阶段小目标' + (plan.length ? '（已完成 ' + done + '/' + plan.length + '）' : '') + '</div>' +
-      '<div id="g-plan">' + list + '</div>';
+      '<div id="g-plan">' + list + '</div>' + extra +
+      (stale ? '<p class="ref-msg" style="display:block">有新添加的参照书还没分配，点下面「按计划分配 / 预处理书籍…」重新分配。</p>' : '') +
+      bookButtons;
   }
   function paintGoalModal() {
+    $('modal-body').onclick = null; $('modal-body').onchange = null;
     $('modal-body').innerHTML = goalModalHTML();
     $('g-save').addEventListener('click', () => saveGoal($('g-goal').value.trim(), false));
     const rp = $('g-replan');
     if (rp) rp.addEventListener('click', () => saveGoal($('g-goal').value.trim(), true));
+    const gbp = $('g-bookplan');
+    if (gbp) gbp.addEventListener('click', () => openBookPlan());
+    const gcl = $('g-cleanup');
+    if (gcl) gcl.addEventListener('click', () => openCleanup());
     $('g-plan').addEventListener('click', async (e) => {
       const b = e.target.closest('[data-toggle]');
       if (!b) return;
@@ -2089,6 +3130,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
       if (!r.ok) { goalMsg('没保存上，再试一次。'); return; }
       TOPIC.goal = str(j.goal) ? j.goal : '';
       TOPIC.plan = arr(j.plan);
+      BOOK_PLAN = null;
       renderGoalBar();
       paintGoalModal();
       goalMsg(!TOPIC.goal ? '已清空学习目标和阶段小目标。' : j.warning ? '目标已保存，但阶段小目标没规划出来，可以点「重新规划」再试。' : '已保存，阶段小目标已规划好。');
@@ -2811,6 +3853,9 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   $('map-close').addEventListener('click', closeMap);
   $('modal-close').addEventListener('click', () => { closeModal(); });
   $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+  $('pickmodal-x').addEventListener('click', () => { const d = $('pickmodal'); if (d.open) d.close(); });
+  $('pickmodal').addEventListener('click', (e) => { if (e.target === $('pickmodal')) $('pickmodal').close(); });
+  $('pickmodal').addEventListener('close', () => { PLAN_PICK = null; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); hideBar(); closeColorPop(); closeMap(); } });
 
   // ---------- 启动 ----------
@@ -2827,6 +3872,7 @@ small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.5
   show({});
   renderGoalBar();
   renderSocratic();
+  refreshBooks();
   renderComposer();
 
   connectLocal().then((svc) => {

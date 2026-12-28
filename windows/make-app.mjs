@@ -36,7 +36,17 @@ for (const d of [claudeDir, nodeDir, ...dirs].reverse()) if (d) { const i = dirs
 const vbs = `' 由 ${path.join(HERE, 'make-app.mjs')} 生成。服务没开就在后台开起来，再在浏览器里打开首页（不弹黑窗口）。
 Set sh = CreateObject("WScript.Shell")
 Set env = sh.Environment("PROCESS")
-env("PATH") = ${vbsStr(dirs.join(';'))}${claude ? `\nenv("VIBE_LEARNING_CLAUDE") = ${vbsStr(claude)}` : ''}${ENV.filter((k) => process.env[k]).map((k) => `\nenv("${k}") = ${vbsStr(process.env[k])}`).join('')}
+' 每次启动把注册表里当前系统/用户 PATH 也拼进来：之后新装了 Poppler / Tesseract 等命令行工具，不用重新运行 setup 也能找到
+extra = ""
+On Error Resume Next
+sysPath = sh.RegRead("HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment\\Path")
+If Err.Number = 0 Then extra = extra & ";" & sh.ExpandEnvironmentStrings(sysPath)
+Err.Clear
+userPath = sh.RegRead("HKCU\\Environment\\Path")
+If Err.Number = 0 Then extra = extra & ";" & sh.ExpandEnvironmentStrings(userPath)
+Err.Clear
+On Error GoTo 0
+env("PATH") = ${vbsStr(dirs.join(';'))} & extra${claude ? `\nenv("VIBE_LEARNING_CLAUDE") = ${vbsStr(claude)}` : ''}${ENV.filter((k) => process.env[k]).map((k) => `\nenv("${k}") = ${vbsStr(process.env[k])}`).join('')}
 sh.Run ${vbsStr(`"${process.execPath}" "${path.join(REPO, 'serve.mjs')}"`)}, 0, False
 `;
 const vbsPath = path.join(dest, 'launcher.vbs');
