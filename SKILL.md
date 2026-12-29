@@ -7,7 +7,7 @@ description: 打开 Vibe Learning：一个在本机网页里学东西的小程�
 
 这个 skill 所在的文件夹（上面写的 Base directory，一般是 `~/.claude/skills/vibe-learning`）就是整个程序。学是在浏览器的网页里学，Claude Code 只负责打开、更新、修问题。跟用户说话用中文、用大白话，不讲技术细节，除非他问。
 
-这份是 Windows 版（Mac 原来的命令还留在括号里）。下面的命令里，`$VL` 指这个文件夹。
+这份是 Windows 版。打开、学习、关掉这几条命令两个平台通用；只有安装、更新、卸载按平台分（Windows 用 `install.ps1`，Mac 用 `install.sh`）。下面的命令里，`$VL` 指这个文件夹。
 
 ## 打开
 
@@ -15,27 +15,21 @@ description: 打开 Vibe Learning：一个在本机网页里学东西的小程�
 node "$VL/serve.mjs"
 ```
 
-（Mac：`open -a "Vibe Learning"`。）
-
-它会在后台开好本机服务（`http://127.0.0.1:4178`），再在浏览器里打开首页。用户也可以直接点桌面或开始菜单里的「Vibe Learning」图标。找不到这个图标，运行 `node "$VL/setup.mjs"` 重新做启动器和快捷方式、打开首页（没有 `node` 命令，就用 `~/.vibe-learning/_node/bin/node.exe`）。
+它会在后台开好本机服务（`http://127.0.0.1:4178`），再在浏览器里打开首页。用户也可以直接点桌面或开始菜单里的「Vibe Learning」图标。找不到这个图标，运行 `node "$VL/setup.mjs"` 重新做启动器和快捷方式、打开首页（没有 `node` 命令，就用 `~/.vibe-learning/_node/bin/node`，Windows 上是同目录下的 `node.exe`）。
 
 打开以后，用一两句话告诉他首页在浏览器里开好了。他是第一次用、或者问怎么用，照下面「怎么用」讲给他。
 
 ## 我想学 X
 
-先照「打开」把服务开起来，等 `curl -s --noproxy '*' http://127.0.0.1:4178/__vl` 有回应，再替他开一个项目（`<他的原话>` 照原样放进 JSON）：
+跑这一条就够，把他的原话**原样**放进引号里：
 
 ```
-curl -s --noproxy '*' -X POST -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:4178' -d '{"q":"<他的原话>"}' http://127.0.0.1:4178/api/new
+node "$VL/serve.mjs" new "<他的原话>"
 ```
 
-拿到 `slug` 后运行下面这条（Windows），页面会自己开始回答这句话。告诉他回答在浏览器里。
+**不要自己拼 JSON，也不要自己 URL 编码**——`new` 会处理引号、转义和编码。它会建好项目、打开页面，页面自己开始回答这句话。跑完告诉他回答在浏览器里。
 
-```
-powershell -NoProfile -Command "Start-Process 'http://127.0.0.1:4178/<slug>/?ask=<他的原话，URL 编码>'"
-```
-
-（Mac：`open "http://127.0.0.1:4178/<slug>/?ask=<…>"`。）
+已经建过的项目再追加一句：`node "$VL/serve.mjs" <项目> --ask "<他的原话>"`。
 
 ## 怎么用（讲给他听）
 
@@ -73,4 +67,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$VL/install.ps1"
 
 ## 改它
 
-想改页面、回答的样子，或者换成别的 AI，在 `$VL` 里开一个 Claude Code 会话，先读 `AGENTS.md`（Windows 适配改了什么看 `windows/README.md`）。
+想改页面、回答的样子，或者换成别的 AI，在 `$VL` 里开一个 Claude Code 会话，先读 `AGENTS.md`。Windows 适配改过哪些文件、为什么改、以后上游更新怎么重新适配，都在 `windows/README.md`——动 `serve.mjs`、`setup.mjs`、`SKILL.md` 之前一定要先看它，不然会把 Windows 那半边改回 Mac 版。

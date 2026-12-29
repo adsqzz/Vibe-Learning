@@ -2,6 +2,8 @@
 // Vibe Learning：在本机打开学习页。一个只给这台电脑用的小服务。
 // 用法：
 //   node serve.mjs [项目]     服务没在跑就先在后台启动，再用浏览器打开首页（写了项目就打开那个项目）
+//   node serve.mjs [项目] --ask "原话"   打开的同时把这句话带过去，页面自己开始回答
+//   node serve.mjs new "原话"  建一个新项目，打开页面让它自己回答这句话（引号、JSON、URL 编码都由这里处理）
 //   node serve.mjs stop       关掉服务
 //   node serve.mjs run        在前台运行（看日志、调试用）
 // 每个学习项目在数据目录下的 <项目>/ 里：topic.json 是项目本身，data/qa/ 是问答（一问一个 JSON 文件），
@@ -41,10 +43,6 @@ const MAX_FILE = 512 * 1024;
 const DEFAULT_LEARNER = '没有特别说明。当他从零学起：讲真概念、真术语，每个术语紧跟一句大白话；图上的字写成完整的话，不用暗号式的缩写。';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const cmd = process.argv[2] ?? '';
-if (cmd === 'run') serve();
-else if (cmd === 'stop') await stop();
-else await open(cmd);
 
 // ---------- 命令 ----------
 async function status() {
@@ -57,11 +55,14 @@ async function status() {
   }
 }
 
-async function open(slug) {
-  if (slug && (!SLUG.test(slug) || !fs.existsSync(path.join(projectDir(slug), 'topic.json')))) {
-    console.error(`没有这个学习项目：${projectDir(slug)}`);
-    process.exit(1);
-  }
+// 命令行里带 --ask "原话"：打开页面时把这句话带进地址，页面自己开始回答
+function askArg() {
+  const i = process.argv.indexOf('--ask');
+  return i > 0 ? process.argv.slice(i + 1).join(' ').trim() : '';
+}
+
+// 服务没在跑（或者代码改过）就先起一个；起不来直接退出
+async function ensureServer() {
   let st = await status();
   if (st === 'other') {
     console.error(`端口 ${PORT} 被别的程序占用了。可以用环境变量 VIBE_LEARNING_PORT 换一个端口。`);
@@ -84,7 +85,47 @@ async function open(slug) {
       process.exit(1);
     }
   }
-  const url = BASE + '/' + (slug ? slug + '/' : '');
+}
+
+// node serve.mjs new "想学的东西"：建项目 + 打开页面让它自己回答这句话。
+// 原话只在进程参数里传一次，引号、JSON、URL 编码都在这里做，调用方不用自己拼。
+async function newFromCli(q) {
+  q = String(q || '').trim();
+  if (!q) {
+    console.error('用法：node serve.mjs new "想学的东西"');
+    process.exit(1);
+  }
+  await ensureServer();
+  let r, j;
+  try {
+    r = await fetch(BASE + '/api/new', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: BASE },
+      body: JSON.stringify({ q }),
+      signal: AbortSignal.timeout(20000),
+    });
+    j = await r.json();
+  } catch (e) {
+    console.error(`没能建项目：${e?.message || e}`);
+    process.exit(1);
+  }
+  if (!r.ok || !j || !j.slug) {
+    console.error(`没能建项目：${j?.message || j?.error || r.status}`);
+    process.exit(1);
+  }
+  const url = BASE + '/' + j.slug + '/?ask=' + encodeURIComponent(q);
+  openBrowser(url);
+  console.log(`Vibe Learning：${url}`);
+  console.log(`项目：${j.slug}`);
+}
+
+async function open(slug, ask = '') {
+  if (slug && (!SLUG.test(slug) || !fs.existsSync(path.join(projectDir(slug), 'topic.json')))) {
+    console.error(`没有这个学习项目：${projectDir(slug)}`);
+    process.exit(1);
+  }
+  await ensureServer();
+  const url = BASE + '/' + (slug ? slug + '/' : '') + (ask ? '?ask=' + encodeURIComponent(ask) : '');
   openBrowser(url);
   console.log(`Vibe Learning：${url}`);
 }
@@ -581,6 +622,13 @@ async function newTopic(req, res) {
   if (body === undefined) return;
   const q = String(body?.q ?? '').trim();
   if (!q || q.length > 4000) return json(res, 400, { error: 'q' });
+  // 没有 claude 就先说清楚：建了也开不了题，只会留一个永远转圈的项目
+  if (!findClaude()) {
+    return json(res, 503, {
+      error: 'no_cli',
+      message: '找不到 claude 命令。先在终端运行一次 claude 并登录，或者运行 node setup.mjs 重新定位。',
+    });
+  }
   const goal = String(body?.goal ?? '').trim().slice(0, 500);
   const cs = cleanSources(body?.sources);
   if (cs.error) return json(res, 400, { error: cs.error, value: cs.value });
@@ -2056,6 +2104,19 @@ function resolveClaude() {
   }
   return null;
 }
+// 真去找一次 claude 在不在（resolveClaude 在 Mac / Linux 上只是假定 PATH 里有）。
+// 建项目之前用它挡一下：找不到就先报错，别建出一个永远转圈的项目。
+function findClaude() {
+  if (CLAUDE_CMD === undefined) CLAUDE_CMD = resolveClaude();
+  if (!CLAUDE_CMD) return null;
+  if (process.platform === 'win32') return CLAUDE_CMD;
+  for (const d of (process.env.PATH || '').split(path.delimiter)) {
+    if (!d) continue;
+    const f = path.join(d, 'claude');
+    try { fs.accessSync(f, fs.constants.X_OK); return { cmd: f, prefix: [] }; } catch { /* 接着找下一个 */ }
+  }
+  return null;
+}
 function startAgent({ prompt, cwd, tools, model = CLAUDE_MODEL, effort = CLAUDE_EFFORT, onDelta = () => {}, onStatus = () => {} }) {
   const env = { ...process.env };
   for (const k of SESSION_ENV) delete env[k];
@@ -2170,3 +2231,12 @@ function html(res, body) {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(body);
 }
+
+// ---------- 命令行 ----------
+// 放在文件最后：上面那些 const（REGISTRY 之类）要等模块求值完才能用，
+// 挪到前面会在顶层 await 里撞上 TDZ。
+const cmd = process.argv[2] ?? '';
+if (cmd === 'run') serve();
+else if (cmd === 'stop') await stop();
+else if (cmd === 'new') await newFromCli(process.argv.slice(3).join(' '));
+else await open(cmd, askArg());

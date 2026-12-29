@@ -23,10 +23,9 @@
 - **记着你一路是怎么问下来的**。左边的目录、顶上的地图，重点的页可以标颜色。
 - **复述**：想看看自己是不是真懂了，用自己的话讲一遍。AI 把你讲的画出来，和正确的对比，改掉想错的地方。改好的图可以收进首页的「思维模型」。
 - **都在你自己的电脑上**：学习记录存在本机，提问用的是你自己的 Claude Code 登录和额度。
-- **哪个需要重点保存**：添加进笔记md文件
-- **PDF / EPUB 书籍预处理**：首页不用建项目也能「书籍预处理」（提前抽章、写摘要；书籍库在 `F:\AI study\books\<bookId>\`，和学习资料放一块、各项目共用）；参照里的电子书可一键分章抽取、扫描版 OCR（ocrmypdf 或 pdftoppm+tesseract，或换一份 OCR 版 PDF）、逐章 AI 摘要 + ground_check 核对原文、导出到导出文件夹（默认 `F:\AI study\书籍导出\`，可在预处理页「选择导出文件夹…」随便指定放哪，导出含原书 PDF/EPUB 副本和分章/摘要；之后建项目/加参照用到这本书时，导出会自动从 `未分类` 挪到 `<项目标题>/<书名>/`；在 A 电脑预处理后把整个 `books/<bookId>` 文件夹拷到 B 电脑也能直接认出来，按内容指纹自动对上本机原书、接不上时可手动「关联本机原书」）；之后答题先看章节摘要和目录索引，需要时再读对应章节原文，不再整本重读 PDF。多本书可以「按计划分配 / 预处理」（计划弹窗里每本书只列一次：书卡片用「＋ 添加阶段 / －」把同一本书分到多个阶段，点「选章节…」弹出章节勾选窗，别的阶段已勾的章节显示为灰色已勾选；新加的 PDF 参照会自动出现在列表里，已抽章显示书名，没抽章显示文件名并可点「抽章」；「删除这本书」会从本项目参照和计划里去掉卡片/书名但保留原 PDF 与已处理文件，只点「－」移出阶段则书卡保留为未分配）：先把所有书抽章建目录索引（不花 AI），AI 按阶段小目标把每本书的实质章节都覆盖到（一本书可分到多个阶段；与主线关系不大的放「补充阅读」；纯故事/推荐序等列进可略过，没分配到也没略过的章节自动补到补充阅读），可手动调整阶段和章节（预处理阶段就会按章节标题给前置/序言/目录/版权/开头、附录/索引/参考文献/致谢/后记等打上「可略」标签，在预处理章节列表和分配书卡片的章节列表里都会显示；每个书卡片有「全选」「选择重点」两个按钮：选择重点不选标了「可略」的章节；AI 额外标记的故事/案例等可略章节也会沿用）；首页项目卡片显示「阶段 x/y：当前阶段名」，学习页顶部目标栏也显示「阶段 x/y」与当前阶段（点击可看全部阶段及当前/已学完）；「处理当前阶段」只先摘要当前阶段要用的章节，「处理全部已分配章节」覆盖各阶段+补充阅读的全部核心内容；如果某阶段已打勾完成、之后又给它加了新章节，保存分配时会自动把该阶段标回未完成（成为当前阶段），再点「处理当前阶段」就会学到新加的章节；已学完阶段的书可在目标弹窗里「清理已学完的书…」——只取消引用（文件保留可秒加回）或把预处理文件和导出副本移到 `_已删除书籍/`（可恢复，原 PDF 不动）
-- **提问**：想不出问题?提出的问题似是而非？在电脑上同步操作有误？已经添加问题提示、苏格拉底提问法、添加图片提问的功能。
-- 
+- **记下来**：想留下的回答可以收进笔记，导出成一份 Markdown 文件。
+- **书籍参照**：PDF / EPUB 可以先分章抽取、逐章写摘要，答题时按章节读，不用整本重读；扫描版能 OCR。首页的「书籍预处理」不用建项目也能用，后续可按学习阶段把多本书的章节分配到各阶段、按需生成摘要。书库在 `F:\AI study\books\`（可配置），详见 [`docs/books.md`](docs/books.md)。
+- **提问辅助**：想不出问什么可以点「给几个提问建议」；默认开苏格拉底式反问；也能贴截图、贴图片提问。
 
 ## 安装
 
@@ -35,13 +34,10 @@
 **方法一（推荐）**：打开 Claude Code，把这句话发给它：
 
 ```
-帮我安装 Vibe Learning：[https://github.com/adsqzz/Vibe-Learning.git]
+帮我安装 Vibe Learning：https://github.com/adsqzz/Vibe-Learning
 ```
 
 一两分钟就装好。装好后浏览器会自己打开首页，桌面上多一个「Vibe Learning」图标，Claude 会告诉你怎么用。
-
-
-```
 
 ### Windows
 
@@ -73,13 +69,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\sk
 
 **默认位置**：项目和学习记录在 `%USERPROFILE%\.vibe-learning\`；笔记本、书籍库 `books\<bookId>\`、默认导出文件夹 `书籍导出\` 在 `F:\AI study\`（没有 F 盘或不可写时自动退到 `%USERPROFILE%\VibeLearning笔记本\`）；可以用 `settings.json` 的 `notebookDir` 或环境变量 `VIBE_LEARNING_NOTEBOOK` 改。详细改动清单见 `windows/README.md`。
 
-> 本机的 Windows 版已装好；上游仓库只有 Mac 版，直接拉上游会覆盖这些改动（补丁见 `windows/README.md`）。
+> 上游仓库只有 Mac 版；这个仓库在此之上做了 Windows 适配和功能改动，记录见 [`windows/README.md`](windows/README.md)。
 
 ### 给 Claude 看：帮用户安装时照这个做
 
 1. 先看用户是什么系统。
    - **Windows**：把 `https://github.com/adsqzz/Vibe-Learning.git` 克隆（没有 git 就下载 zip 解压）到 `%USERPROFILE%\.claude\skills\vibe-learning`，确认 `serve.mjs` 在该目录；运行 `powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.claude\skills\vibe-learning\install.ps1"`。中途出错按报错处理（多半是网络：上 GitHub 或 nodejs.org 需要代理）。装完把最后「装好了」那段转告用户；如果脚本提示缺 Poppler / Tesseract，把上面 Windows 一节的 winget 命令告诉用户（可选，只影响 PDF 预处理/OCR；不要替用户装全局依赖，除非用户同意）。
-   - **Mac**：在终端运行 `curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash`（上游 Mac 版）。它会确认装了 Claude Code，把程序放到 `~/.claude/skills/vibe-learning/`，没有 18 版以上的 Node 就下载一份只给它用的（放在 `~/.vibe-learning/_node/`），再在「应用程序」里做图标、桌面放快捷方式、打开首页。不需要管理员密码。
+   - **Mac**：在终端运行 `curl -fsSL https://raw.githubusercontent.com/adsqzz/Vibe-Learning/main/install.sh | bash`。它会确认装了 Claude Code，把程序放到 `~/.claude/skills/vibe-learning/`，没有 18 版以上的 Node 就下载一份只给它用的（放在 `~/.vibe-learning/_node/`），再在「应用程序」里做图标、桌面放快捷方式、打开首页。不需要管理员密码。
 2. 中途出错，照报错的话处理。多半是网络：上 GitHub 或 nodejs.org 要开代理的，请用户打开代理再运行一次。
 3. 跑完，把最后「装好了」那一段原样转告用户。
 
@@ -136,8 +132,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\sk
 
 [MIT](LICENSE)。页面用到的开源库（marked、DOMPurify、KaTeX）和它们的协议见 [`vendor/`](vendor/README.md)。
 
-```
-
 ## 特别注意
-本库改编自Tasihi89/vibe-learning，对此做了进一步个人化的修改和适配（我其实也不知道它怎么改的，反正是能跑的运行了）
-20261228：本次移植了book-to-skill的相关功能，并做了功能性的改动
+
+本库改编自 [Tasihi89/vibe-learning](https://github.com/Tasihi89/vibe-learning)，在上面做了 Windows 适配和一批功能改动。
+
+- **Windows 适配**：`install.ps1`、`windows/`，以及 `serve.mjs` / `setup.mjs` / `check.mjs` 里的平台分支。逐条记在 [`windows/README.md`](windows/README.md)——以后上游更新、要重新适配，照着它改。
+- **功能改动**：书籍参照预处理与按计划分配（PDF / EPUB 分章、OCR、逐章摘要，见 [`docs/books.md`](docs/books.md)）、学习目标与阶段、苏格拉底提问、图片提问、笔记导出。逐次改了什么见 [`CHANGELOG.md`](CHANGELOG.md)。
+- **上游更新**：`install.ps1` 的 `git pull` 和本仓库的改动冲突时会直接报错退出，不会硬覆盖。这时先 `git stash` 备份，再决定怎么合。

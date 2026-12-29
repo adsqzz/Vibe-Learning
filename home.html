@@ -894,6 +894,7 @@ dialog.prepview:modal { overscroll-behavior: contain; }
       const r = await fetch('/api/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const j = await r.json();
       if (!r.ok || !j.slug) {
+        if (j.error === 'no_cli') return startFail(j.message || '找不到 claude 命令。先在终端运行一次 claude 并登录，或者运行 node setup.mjs 重新定位。');
         if (j.error === 'missing_path') return startFail('找不到这个文件：' + (j.value || ''));
         if (j.error === 'bad_url') return startFail('这个链接不对：' + (j.value || ''));
         const why = { has_topic: '这个文件夹已经是一个学习项目了，换一个文件夹。', not_empty: '这个文件夹里已经有别的东西，再试一次确认一下。', relative: '请填完整路径，比如 D:\\学习\\数学。', inside_root: '不要选在默认数据目录里面；想用默认位置，把这一栏清空就行。', drive_root: '不能直接选整个盘，选盘里的一个文件夹。', bad_path: 'PDF 要填完整的文件路径，比如 D:\\书\\xxx.pdf。' };
