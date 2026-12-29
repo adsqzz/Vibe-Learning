@@ -1,6 +1,6 @@
 {
   "name": "vibe-learning",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Vibe Learning：问一句，AI 边讲边画一张图讲给你听。在本地运行，用你自己的 Claude Code（Windows 版）。",
   "type": "module",
   "private": true,

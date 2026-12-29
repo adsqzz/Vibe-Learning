@@ -1,0 +1,31 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 语法检查
+        run: |
+          for f in $(git ls-files '*.mjs'); do node --check "$f"; done
+          bash -n install.sh
+      - name: 起服务、无 claude 检查与安全边界
+        run: |
+          export VIBE_LEARNING_HOME="$RUNNER_TEMP/data" VIBE_LEARNING_PORT=4178
+          mkdir -p "$VIBE_LEARNING_HOME"
+          node serve.mjs run > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 50); do
+            if curl -sf --noproxy '*' http://127.0.0.1:4178/__vl >/dev/null; then break; fi
+            sleep 0.2
+          done
+          curl -sf --noproxy '*' http://127.0.0.1:4178/ >/dev/null
+          code=$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json' -H 'Origin: http://127.0.0.1:4178' \
+            -d '{"q":"x"}' http://127.0.0.1:4178/api/new)
+          test "$code" = "503"
+          test "$(curl -s --noproxy '*' -o /dev/null -w '%{http_code}' -H 'Host: evil.com' http://127.0.0.1:4178/api/home)" = "403"
+          test "$(curl -s --path-as-is --noproxy '*' -o /dev/null -w '%{http_code}' 'http://127.0.0.1:4178/_vendor/../../package.json')" = "404"
+          node serve.mjs stop

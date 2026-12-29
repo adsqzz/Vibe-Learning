@@ -49,10 +49,12 @@
 | `mac/icon.svg`、`mac/icon.icns` | 应用的图标。改了 `icon.svg`，用无头 Chrome 截成 1024 的透明 PNG，`sips` 缩成各个尺寸，`iconutil` 生成 `icon.icns`。图里不要自带阴影，系统会加 |
 | `windows/make-app.mjs` | `node windows/make-app.mjs [文件夹]`：做无黑窗启动器，再在桌面和开始菜单放快捷方式。和 `mac/make-app.mjs` 同一个思路，Windows 版 |
 | `windows/icon.ico` | Windows 启动器和快捷方式的图标。换了图标要重新跑一次 `windows/make-app.mjs` |
-| `windows/README.md` | Windows 适配改过哪些文件、为什么改、上游更新后怎么重新适配。动 `serve.mjs`、`setup.mjs`、`SKILL.md` 之前先读它 |
+| `windows/README.md` | Windows 怎么装、和 Mac 差在哪、已知限制、上游更新后怎么重新适配（历史改动在 `CHANGELOG.md`）。动 `serve.mjs`、`setup.mjs`、`SKILL.md` 之前先读它 |
 | `vendor/` | 页面用的开源库（marked、DOMPurify、KaTeX），服务从 `/_vendor/` 发给页面，不从 CDN 取 |
 | `docs/design.md` | 设计记录 |
 | `docs/learning-science.md` | 设计背后的研究证据 |
+| `docs/books.md` | 书籍预处理与按计划分配的用户文档 |
+| `CHANGELOG.md` | 按日期记录功能改动、复检修复与验证方式 |
 | `docs/images/` | `README.md` 里的截图 |
 
 服务固定在 `127.0.0.1:4178`（`VIBE_LEARNING_PORT` 可改），数据目录 `~/.vibe-learning/`（`VIBE_LEARNING_HOME` 可改），见 `schema.md`。`serve.mjs`、`render.mjs` 改过以后再运行 `node serve.mjs`，会自动重启服务；`template.html`、`home.html`、`answer-spec.md` 改了不用重启，开着的页面两秒内自己刷新。
@@ -65,6 +67,7 @@
 - 改了 `serve.mjs` 或 `render.mjs`，服务又正开着（`curl --noproxy '*' 127.0.0.1:4178/__vl` 有回应、`code` 和现在的文件对不上），改完重启一次：打开「Vibe Learning」（Mac `open -a "Vibe Learning"`，Windows 点桌面或开始菜单里的图标），它发现代码变了会自己重启。页面会自己刷新，服务不会。
 - 只在本地提交 git，推送前问学习者。提交说明、代码注释、文档会公开，不写学习者个人的事和他的原话。
 - 定下来的设计决定，写进 `docs/design.md`，写清原因。
+- 每次改完在这里的 `CHANGELOG.md` 对应日期下记一笔：改了什么、为什么、怎么验证（只写验证方式，不写一次性的“已通过”结论）。
 
 ## 数据
 
